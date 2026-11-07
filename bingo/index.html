@@ -27,6 +27,14 @@
   .stat span{font-size:12px;color:#666}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .cell{min-height:124px;background:#fff;border:2px solid #e8ddc8;border-radius:18px;padding:12px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px;box-shadow:0 3px 10px rgba(28,36,48,.06)}
+  .bonus{margin-top:16px;background:#fff;border:2px solid #e8ddc8;border-radius:18px;padding:16px}
+  .bonus h3{margin:0 0 4px}
+  .bonusItem{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .bonusLabel{font-weight:600;line-height:1.5}
+  .bonusLabel input{width:auto;margin-right:4px}
+  .bonusRow{display:flex;align-items:center;gap:10px}
+  .bonusRow .btn{width:auto;margin-top:0;padding:10px 20px;min-height:44px}
+  .bonusState{color:#7a5b00;font-weight:700;font-size:13px}
   .cell.filled{background:#fdeef3;border-color:#d98aa5}
   .cell .trait{font-size:16px;font-weight:800;line-height:1.3}
   .cell .zh{font-size:13px;color:#888}
@@ -59,8 +67,11 @@
   details.more{margin:16px 0}
   details.more summary{font-size:13px;color:#8a6d1d;font-weight:700;cursor:pointer}
   details.more p{font-size:13px;color:#666;margin-top:8px}
-  .countdown-window{background:#1c2430;color:#f7f3ea;border-radius:16px;padding:14px 16px;text-align:center;margin:0 0 14px;box-shadow:0 4px 16px rgba(28,36,48,.12)}
-  .countdown-window b{font-size:22px;line-height:1.25}
+  .rules{background:#fff;border:1px solid #eee;border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 2px 8px rgba(28,36,48,.05)}
+  .rules h3{font-size:14px;color:#8a6d1d;margin:0 0 8px}
+  .rules p{font-size:14px;line-height:1.9;color:#2e2115;margin:0}
+  .cutoff-window{background:#1c2430;color:#f7f3ea;border-radius:16px;padding:14px 16px;text-align:center;margin:0 0 14px;box-shadow:0 4px 16px rgba(28,36,48,.12)}
+  .cutoff-window b{font-size:20px;line-height:1.25}
   .langtoggle{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
   .langtoggle button{min-height:44px;padding:10px 20px;border:2px solid #c9a24b;background:#fff;border-radius:22px;font-size:15px;font-weight:800;cursor:pointer}
   .langtoggle button.on{background:#1c2430;color:#fff;border-color:#1c2430}
@@ -68,7 +79,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="countdown-window"><b id="countdown">宾果倒计时：—</b></div>
   <div class="langtoggle"><button id="langZh" class="on" onclick="setLang('zh')">中文</button><button id="langEn" onclick="setLang('en')">EN</button></div>
   <div class="kicker" id="kicker">Glomere · Until We Meet</div>
   <h1 id="mainTitle">现场宾果游戏</h1>
@@ -76,9 +86,8 @@
 
 
   <h2 id="chooseGameH2" style="font-size:17px;margin:16px 0 4px">选一个游戏</h2>
-  <p class="note" id="chooseGameNote" style="margin-top:0">换主题 = 换一张新卡片。</p>
+  <p class="note" id="chooseGameNote" style="margin-top:0">四个主题，每个主题一张卡，总分累计。</p>
   <div class="themes" id="themes"></div>
-  <p class="note" id="themeDesc"></p>
 
   <label for="guestNum" id="lblNum">1. 你的嘉宾号码</label>
   <input id="guestNum" type="number" min="1" max="99" inputmode="numeric" placeholder="例如：12">
@@ -94,7 +103,6 @@
   </select>
   <button class="btn" id="saveBtn" onclick="startPlayer()">保存我的资料并开始我的卡片</button>
   <p class="note" id="youAre"></p>
-  <details class="more"><summary>号码和名字怎么显示？</summary><p id="separateNote">号码和名字分开输入。实时榜显示号码 + 名字或昵称；卡片上只填号码，不显示照片和全名。</p></details>
 
   <div class="tabs">
     <button id="tabPlay" class="on" onclick="showTab('play')">我的卡片</button>
@@ -110,13 +118,26 @@
       <div class="stat"><b id="lines">0</b><span id="linesLabel">连线（每条+3）</span></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="note" id="cardNote">每格 1 分，连线 +3。跟谁聊过，就填谁的号码，同一个号码可以填多格。换主题也能继续玩，总分累计。</p>
-    <details class="more"><summary>玩法说明</summary><p>3×3 卡片，不能用自己的号码填格。冻结前，点已填的格子可以撤销。心动匹配不在本版本内。</p></details>
-    <button class="btn ghost" id="newCardBtn" onclick="newCard()">换一张本主题的新卡片（会清空已填格）</button>
+    <div class="rules"><h3 id="rulesH">游戏规则</h3><p id="rulesBody">点一个格子，输入你聊过那位嘉宾的号码和名字，号码和名字要对得上。<br>· 每填一格，得 1 分。<br>· 卡片下面还有两项 Bonus，每项 +10 分：留联系方式加入 Founding Club，写一个脑洞活动点子。<br>· 横、竖或斜着连成一条 3 格的线，额外得 3 分，一条线只算一次。<br>· 同一个号码在一张卡上只能用一次，也不能填自己的号码。<br>· 换主题可以继续玩，总分是各主题加起来的。<br>· 17:30 冻结，冻结后不能再填；冻结前点已填的格子可以撤销。<br>比如：填了 5 格，其中连成 1 条线，就是 5 + 3 = 8 分。</p></div>
+    <button class="btn ghost" id="switchThemeBtn" onclick="nextTheme()">换个主题</button>
+    <div class="bonus" id="bonusSection">
+      <h3 id="bonusH">★ Bonus 加分</h3>
+      <p class="note" id="bonusNote" style="margin-top:0">这两项不在卡片里，完成一项 +10 分，总分累计。</p>
+      <div class="bonusItem">
+        <label class="bonusLabel"><input type="checkbox" id="bonusClubYes"> <span id="bonusClubLabel">我愿意留下联系方式，参与策划之后活动、加入 Glomere Founding Club</span></label>
+        <input id="bonusClubContact" placeholder="微信ID / 邮箱 / 手机号">
+        <div class="bonusRow"><button class="btn" id="bonusClubSave" onclick="saveBonusClub()">保存</button><span class="bonusState" id="bonusClubState"></span></div>
+      </div>
+      <div class="bonusItem">
+        <label class="bonusLabel" id="bonusIdeaLabel">大开脑洞：想一个你希望能参与、但还没实现过的活动点子</label>
+        <textarea id="bonusIdeaText" rows="2" placeholder="比如：午夜火锅船、城市寻宝夜……"></textarea>
+        <div class="bonusRow"><button class="btn" id="bonusIdeaSave" onclick="saveBonusIdea()">保存</button><span class="bonusState" id="bonusIdeaState"></span></div>
+      </div>
+    </div>
   </div>
 
   <div id="viewBoard" class="hidden">
-    <p class="note" id="boardNote">Leaderboard ranks conversations started, never desirability. Each row shows number + first name or nickname, whatever that guest chose. No match counts, no “most sparked” anything.</p>
+    <p class="note" id="boardNote">Leaderboard ranks conversations started, never desirability. Each row shows the name only, no guest number. No match counts, no “most sparked” anything.</p>
     <div id="board"></div>
     <p class="note" id="boardManualNote">手动冻结仅限主持人，仅用于测试/彩排，在“主持人”标签页里。它不是计时器。</p>
   </div>
@@ -142,16 +163,19 @@
     <button class="btn" id="loadCsvBtn" onclick="loadCsv()">导入这份嘉宾名单</button>
     <button class="btn ghost" id="resetBtn" onclick="resetDemo()">恢复演示嘉宾</button>
     <p class="note" id="themeTagsNote">Theme tags — Seattle Life: ski 滑雪, bouldering 抱石, tennis 网球, hiking 徒步, comedy 单口喜剧, kayaking 皮划艇, coffee 咖啡, farmers 农夫市集, running 跑步. Food &amp; Hangouts: hotpot 火锅, boba 奶茶, ktv KTV, dumpling 饺子, spicy 辣, homecooking 家常菜, tea 茶, boardgames 桌游, brunch 早午餐. MBTI: E 外向, I 内向, S 感觉, N 直觉, T 思考, F 情感, J 判断, P 感知, changed MBTI变过, skeptic 不太信MBTI. Life Stories: pet 宠物, travel 旅行, notsde 不是SDE, moved 去年刚来西雅图, languages 会三种语言, marathon 跑过马拉松, instrument 乐器, firsttimer 第一次参加单身活动, rainy 爱雨天.</p>
-    <p class="note" id="importNote">Import rule: a trait only appears on a card if at least 2 guests in the room have it, so there are no dead squares. With a 3×3 card, 9 distinct traits fit cleanly, so no repeats are needed when the pool has 9+ usable traits. MBTI letters come from the guest's MBTI type, not from the tags list.</p>
-    <p class="note" id="identityNote">Identity rule: guests choose a number at check-in, it goes on their name tag, and cards fill by number only. The board then shows number + first name or nickname, whatever the guest chose, so a number you met becomes a person you remember.</p>
+    <p class="note" id="importNote">Cards are conversation prompts, not truth: each 3×3 card is 9 prompts from the theme, shuffled. Type in the guest's number and name — they have to match the guest list. Each number only once per card. MBTI letters come from the guest's MBTI type.</p>
+    <p class="note" id="identityNote">Identity rule: guests choose a number at check-in, it goes on their name tag, and cards fill by number + name, which have to match. The board then shows number + first name or nickname, whatever the guest chose, so a number you met becomes a person you remember.</p>
     </div>
   </div>
 
   <div class="modal" id="modal"><div class="sheet">
     <h2 id="modalTitle" style="font-size:18px">找一个人</h2>
-    <label for="search" id="searchLabel">按号码或名字搜索</label>
-    <input id="search" placeholder="输入号码或名字…" oninput="renderPeople()">
-    <div id="people" style="margin-top:10px"></div>
+    <label for="fillNum" id="fillNumLabel">TA 的号码</label>
+    <input id="fillNum" type="number" inputmode="numeric" placeholder="名牌上的号码">
+    <label for="fillName" id="fillNameLabel">TA 的名字或昵称</label>
+    <input id="fillName" placeholder="名牌上的名字">
+    <p class="note" id="fillHint">号码和名字要对得上，才填得进去。</p>
+    <button class="btn" id="fillConfirmBtn" onclick="confirmFill()">填这一格</button>
     <button class="btn ghost" id="cancelBtn" onclick="closeModal()">取消</button>
   </div></div>
 
@@ -159,11 +183,11 @@
 // LIVE ARCHITECTURE — LOCKED Nov 3, do not change without Lucy:
 // When this game goes live, sync MUST be WebSocket via Supabase Realtime:
 // one persistent socket per phone, subscribed to the event channel, server
-// pushes fills, profiles, and freeze changes. The countdown is display-only:
-// Bingo starts at opening (15:30 PT, Nov 8), the leaderboard is live,
+// pushes fills, profiles, and freeze changes. NO countdown (revised Nov 5):
+// Bingo starts at check-in (15:00 PT, Nov 8), the leaderboard is live,
 // and it freezes hard at 17:30 PT on Nov 8 (2026-11-09 01:30:00 UTC).
-// NOT polling, NOT manual refresh. Refetch on reconnect only, to recover missed events.
-// This demo file is local-only until that wiring is done.
+// Coordinator announces the 5:30 cutoff verbally. NOT polling, NOT manual
+// refresh. Refetch on reconnect only, to recover missed events.
 
 // LIVE WIRING — Supabase Realtime (WebSocket, not polling, not manual refresh).
 // Uses the publishable key only, as intended for browser use.
@@ -192,24 +216,14 @@ function syncFrozen(){
   const fb = document.getElementById("freezeBtn");
   if (fb) fb.textContent = freezeBtnText();
 }
-// Display-only countdown to the 17:30 PT Nov 8 freeze instant.
-// It shows time remaining only. No controls, no Start/Pause/Reset, no timer input.
-// When it reaches zero it shows frozen; freeze enforcement stays in isLiveFrozen/syncFrozen.
+// NO countdown (revised Nov 5): static cutoff notice only, no timer, no interval.
+// Freeze enforcement stays in isLiveFrozen/syncFrozen; the Coordinator
+// announces the 5:30 PM cutoff verbally. When frozen, show "已冻结 / Frozen".
 function renderCountdown(){
-  const el = document.getElementById("countdown");
-  if (!el) return;
-  const ft = liveEvent && liveEvent.freeze_at ? new Date(liveEvent.freeze_at) : FREEZE_AT;
-  const ms = ft.getTime() - Date.now();
-  if (ms <= 0) { el.textContent = lang === "zh" ? "已冻结" : "Frozen"; syncFrozen(); return; }
-  const totalSec = Math.floor(ms / 1000);
-  const d = Math.floor(totalSec / 86400);
-  const h = Math.floor((totalSec % 86400) / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  const pad = (n) => String(n).padStart(2, "0");
-  el.textContent = lang === "zh" ? "宾果倒计时：" + (d > 0 ? d + "天 " : "") + pad(h) + "小时 " + pad(m) + "分 " + pad(s) + "秒" : "Time left until freeze: " + (d > 0 ? d + "d " : "") + pad(h) + "h " + pad(m) + "m " + pad(s) + "s";
+  // Top bar dropped Nov 5: no countdown, no cutoff notice on the page.
+  // Freeze is still enforced in isLiveFrozen/syncFrozen; Coordinator announces 5:30 verbally.
+  if (isLiveFrozen()) syncFrozen();
 }
-setInterval(renderCountdown, 1000);
 async function loadLive(){
   if (!supa) return;
   try {
@@ -258,16 +272,15 @@ function subscribeLive(){
   if (ms > 0) setTimeout(syncFrozen, ms);
 }
 const THEMES = [
-  {id:"seattle", name:"Seattle Life", nameZh:"西雅图生活", sub:"Ski, bouldering & city days", subZh:"滑雪、抱石与城市日常", desc:"Ski slopes, bouldering gyms, stand-up nights, and rainy-day Seattle — find the Seattle in each other.", descZh:"滑雪场、抱石馆、脱口秀之夜和雨天的西雅图——在彼此身上找到西雅图。"},
-  {id:"food", name:"Food & Hangouts", nameZh:"美食与聚会", sub:"Hot pot, boba & KTV nights", subZh:"火锅、奶茶与KTV之夜", desc:"The table, the tea, and the sing-along — find someone to eat, drink, and hang out with.", descZh:"一张桌子、一杯茶、一场合唱——找到一起吃饭、喝茶、玩乐的人。"},
-  {id:"mbti", name:"MBTI", nameZh:"MBTI", sub:"E/I, S/N, T/F, J/P", subZh:"E/I、S/N、T/F、J/P", desc:"Not a test, a conversation starter. Find an E who recharges with people, an I who recharges alone, a J with a plan, a P who goes with the flow.", descZh:"不是测试，是聊天的开场。找到一个从人群中充电的E，一个独处充电的I，一个有计划的J，一个随性的P。"},
-  {id:"stories", name:"Life Stories", nameZh:"人生故事", sub:"Moves, pets & first times", subZh:"搬家、宠物与第一次", desc:"The stories behind the name tag — who just moved here, who has a pet, who is here for the first time.", descZh:"名牌背后的故事——谁刚搬来这里，谁有宠物，谁是第一次参加。"}
+  {id:"seattle", name:"Seattle Life", nameZh:"西雅图生活", sub:"Ski, bouldering, hot pot & city days", subZh:"滑雪、抱石、火锅与城市日常"},
+  {id:"mbti", name:"MBTI", nameZh:"MBTI", sub:"E/I, S/N, T/F, J/P", subZh:"E/I、S/N、T/F、J/P"},
+  {id:"stories", name:"Life Stories", nameZh:"人生故事", sub:"Moves, pets & first times", subZh:"搬家、宠物与第一次"},
+  {id:"deep", name:"Deep Icebreakers", nameZh:"深度破冰", sub:"Opinions, childhoods & parallel lives", subZh:"观点、童年与平行人生"}
 ];
 const TRAITS = {
-  seattle:{ ski:{en:"Skis",zh:"滑雪"}, bouldering:{en:"Boulders",zh:"抱石"}, tennis:{en:"Plays tennis",zh:"网球"}, hiking:{en:"Hikes",zh:"徒步"}, comedy:{en:"Loves stand-up comedy",zh:"单口喜剧"}, kayaking:{en:"Kayaks",zh:"皮划艇"}, coffee:{en:"Loves coffee crawls",zh:"咖啡"}, farmers:{en:"Loves farmers markets",zh:"农夫市集"}, running:{en:"Runs",zh:"跑步"} },
-  food:{ hotpot:{en:"Loves hot pot",zh:"火锅"}, boba:{en:"Loves boba",zh:"奶茶"}, ktv:{en:"Loves KTV",zh:"KTV"}, dumpling:{en:"Makes dumplings",zh:"饺子"}, spicy:{en:"Loves spicy food",zh:"辣"}, homecooking:{en:"Cooks home dishes",zh:"家常菜"}, tea:{en:"Loves tea",zh:"茶"}, boardgames:{en:"Loves board games",zh:"桌游"}, brunch:{en:"Loves brunch",zh:"早午餐"} },
-  mbti:{ E:{en:"E · gets energy from people",zh:"外向"}, I:{en:"I · recharges alone",zh:"内向"}, S:{en:"S · loves details",zh:"感觉"}, N:{en:"N · loves big ideas",zh:"直觉"}, T:{en:"T · decides by logic",zh:"思考"}, F:{en:"F · decides by feelings",zh:"情感"}, J:{en:"J · loves a plan",zh:"判断"}, P:{en:"P · goes with the flow",zh:"感知"}, changed:{en:"MBTI has changed over time",zh:"MBTI变过"}, skeptic:{en:"Doesn't take MBTI seriously",zh:"不太信MBTI"} },
-  stories:{ pet:{en:"Has a pet",zh:"宠物"}, travel:{en:"Loves travel",zh:"旅行"}, notsde:{en:"Is not an SDE",zh:"不是SDE"}, moved:{en:"Moved to Seattle last year",zh:"去年刚来西雅图"}, languages:{en:"Speaks 3+ languages",zh:"会三种语言"}, marathon:{en:"Has run a marathon",zh:"跑过马拉松"}, instrument:{en:"Plays an instrument",zh:"乐器"}, firsttimer:{en:"First singles event",zh:"第一次参加单身活动"}, rainy:{en:"Loves rainy days",zh:"爱雨天"} }
+  seattle:{ ski:{en:"Likes skiing",zh:"喜欢滑雪"}, bouldering:{en:"Likes bouldering",zh:"喜欢抱石"}, tennis:{en:"Likes tennis",zh:"喜欢网球"}, hiking:{en:"Likes hiking",zh:"喜欢徒步"}, comedy:{en:"Likes stand-up comedy",zh:"喜欢单口喜剧"}, kayaking:{en:"Likes kayaking",zh:"喜欢皮划艇"}, farmers:{en:"Likes farmers markets",zh:"喜欢农夫市集"}, rainsoaked:{en:"Got soaked by Seattle rain and questioned life",zh:"在西雅图淋雨淋到崩溃过"}, sunset:{en:"Hiked just for a sunset",zh:"为了看日落专门爬过山"}, longline:{en:"Has waited in a really long line for food",zh:"为好吃的排过很久的队"}, pike:{en:"Got lost while wandering around the city",zh:"在城里逛着逛着迷过路"}, summer:{en:"Thinks Seattle summer is the best in the world",zh:"觉得西雅图的夏天是全世界最好的"}, hotpot:{en:"Likes hot pot",zh:"喜欢火锅"}, boba:{en:"Likes boba",zh:"喜欢奶茶"}, ktv:{en:"Likes KTV",zh:"喜欢KTV"}, dumpling:{en:"Likes dumplings",zh:"喜欢饺子"}, spicy:{en:"Likes spicy food",zh:"喜欢吃辣"}, homecooking:{en:"Likes home cooking",zh:"喜欢家常菜"}, boardgames:{en:"Likes board games",zh:"喜欢桌游"}, tripe:{en:"Has a must-order dish at hot pot",zh:"吃火锅有必点的一道菜"}, signature:{en:"Has a signature dish for impressing friends",zh:"有一道拿手菜是用来招待朋友的"}, midnight:{en:"Has ordered takeout after midnight",zh:"半夜点过外卖"}, drivefood:{en:"Would make a special trip for good food",zh:"会为了好吃的专门跑一趟"}, cookfail:{en:"Has had a memorable cooking fail",zh:"做饭翻车过"} },
+  mbti:{ E:{en:"E · gets energy from people",zh:"外向"}, I:{en:"I · recharges alone",zh:"内向"}, S:{en:"S · loves details",zh:"感觉"}, N:{en:"N · loves big ideas",zh:"直觉"}, T:{en:"T · decides by logic",zh:"思考"}, F:{en:"F · decides by feelings",zh:"情感"}, J:{en:"J · loves a plan",zh:"判断"}, P:{en:"P · goes with the flow",zh:"感知"}, changed:{en:"MBTI has changed over time",zh:"MBTI变过"}, skeptic:{en:"Doesn't take MBTI seriously",zh:"不太信MBTI"}, mbti3x:{en:"Got a different MBTI result every time",zh:"MBTI 每次测结果都不一样"}, unreplied:{en:"Has a message they still haven't replied to",zh:"有一条消息到现在还没回"}, poweroutfit:{en:"Has an outfit that makes them feel unstoppable",zh:"有一套穿上就觉得自己很行的衣服"}, mutedgroup:{en:"Has a group chat that's been muted forever",zh:"有一个常年静音的群"}, extraitem:{en:"Always buys one unnecessary thing at the store",zh:"逛超市总会多买一件不需要的东西"} },
+  stories:{ pet:{en:"Has a pet",zh:"宠物"}, notsde:{en:"Is not an SDE",zh:"不是SDE"}, almosthome:{en:"Almost didn't come out today",zh:"今天差点不想出门"}, newskill:{en:"Recently learned a new skill",zh:"最近学了新技能"}, nightowl:{en:"Likes staying up late",zh:"喜欢熬夜"}, lostabroad:{en:"Got lost in a foreign country once",zh:"曾经在国外迷路过"}, catphotos:{en:"Phone gallery is mostly food photos",zh:"手机相册里最多的照片是吃的"}, moviealone:{en:"Has watched a movie alone",zh:"曾经一个人去看过电影"}, moved:{en:"Moved to Seattle last year",zh:"去年刚来西雅图"}, languages:{en:"Speaks 3+ languages",zh:"会三种语言"}, marathon:{en:"Has run a marathon",zh:"跑过马拉松"}, instrument:{en:"Plays an instrument",zh:"乐器"}, firsttimer:{en:"First singles event",zh:"第一次参加单身活动"}, rainy:{en:"Likes rainy days",zh:"喜欢雨天"} }, deep:{ changedmind:{en:"Has a belief they completely changed their mind about in the last few years",zh:"有一个最近几年彻底改变过的看法"}, kidgame:{en:"Has a childhood game they still laugh about when they remember it",zh:"有一个小时候的游戏，现在想起来还会笑"}, hiddentalent:{en:"Has a party trick or hidden talent that almost never gets to come out",zh:"有一个拿手绝活，平时根本没机会展示"}, unpopular:{en:"Has an unpopular opinion they usually keep to themselves",zh:"有一个不太敢说出口的冷门观点"}, ritual:{en:"Has a small daily ritual they never skip",zh:"有一个每天都会做的小仪式"}, facedfear:{en:"Once almost gave up on something out of fear, then did it anyway",zh:"曾经因为害怕差点放弃，后来还是去做了的一件事"}, parallellife:{en:"Has a parallel life they would live if they could start over",zh:"有一个如果可以重来、想换个活法的平行人生"}, smellmemory:{en:"Has a smell that instantly brings back a specific moment",zh:"有一个一闻到就会想起某个瞬间的味道"}, chaptertitle:{en:"Has a chapter title for this season of their life",zh:"有一个给现在这段人生起过的章节名"}, firstjob:{en:"Learned something at their first job that they still use today",zh:"有一个第一份工作里学到的、到现在还用得上的东西"}, friendstandard:{en:"Has a small, specific standard for what makes a good friend",zh:"有一个觉得“朋友就该这样”的小标准"}, recentlaugh:{en:"Has a small thing that made them laugh out loud recently",zh:"有一个最近让自己笑出声的小事"} }
 };
 const DEMO = [
   {num:3, name:"Maya", mbti:"ENFP", tags:["bouldering","hiking","comedy","hotpot","boba","pet","travel","firsttimer","rainy","changed","notsde"]},
@@ -289,14 +302,11 @@ let lang = "zh";
 const I18N = {
  mainTitle:{zh:"现场宾果游戏",en:"Live Bingo Game"},
  chooseGameH2:{zh:"选一个游戏",en:"Choose a game"},
- chooseGameNote:{zh:"换主题 = 换一张新卡片。",en:"Switch theme = a fresh card."},
+ chooseGameNote:{zh:"四个主题，每个主题一张卡，总分累计。",en:"Four themes, one card each — your total adds up across all four."},
  lblNum:{zh:"1. 你的嘉宾号码",en:"1. Your guest number"},
  lblName:{zh:"2. 你的名字或昵称",en:"2. Your first name or nickname"},
  lblMbti:{zh:"3. 你的 MBTI 类型",en:"3. Your MBTI type"},
- lblTraits:{zh:"4. 你想聊什么？随便选",en:"4. What do you want to talk about? Pick anything"},
- traitsNote:{zh:"至少选 3 个。不用是真的，只是你想聊的话题。",en:"Pick at least 3. It does not have to be true — just topics you want to talk about."},
  saveBtn:{zh:"保存我的资料并开始我的卡片",en:"Save my profile & start my card"},
- separateNote:{zh:"号码和名字分开输入。实时榜显示号码 + 名字或昵称；卡片上只填号码，不显示照片和全名。",en:"Enter number and name separately. The board shows number + name or nickname; cards show only the number, no photos or full names."},
  tabPlay:{zh:"我的卡片",en:"My card"},
  tabBoard:{zh:"实时榜",en:"Live board"},
  tabHost:{zh:"主持人",en:"Host"},
@@ -304,8 +314,22 @@ const I18N = {
  pointsLabel:{zh:"总分",en:"total pts"},
  filledLabel:{zh:"已填格",en:"squares filled"},
  linesLabel:{zh:"连线（每条+3）",en:"lines (+3 each)"},
- cardNote:{zh:"每格 1 分，连线 +3。跟谁聊过，就填谁的号码，同一个号码可以填多格。换主题也能继续玩，总分累计。",en:"1 point per square, +3 per line. Talked to someone? Fill with their number — the same number can fill more than one square. Switch themes and keep playing, your total score carries over."},
- newCardBtn:{zh:"换一张本主题的新卡片（会清空已填格）",en:"Shuffle a new card in this theme (resets my fills)"},
+ rulesH:{zh:"游戏规则",en:"How to play"},
+ rulesBody:{zh:"点一个格子，输入你聊过那位嘉宾的号码和名字，号码和名字要对得上。<br>· 每填一格，得 1 分。<br>· 卡片下面还有两项 Bonus，每项 +10 分：留联系方式加入 Founding Club，写一个脑洞活动点子。<br>· 横、竖或斜着连成一条 3 格的线，额外得 3 分，一条线只算一次。<br>· 同一个号码在一张卡上只能用一次，也不能填自己的号码。<br>· 换主题可以继续玩，总分是各主题加起来的。<br>· 17:30 冻结，冻结后不能再填；冻结前点已填的格子可以撤销。<br>比如：填了 5 格，其中连成 1 条线，就是 5 + 3 = 8 分。",en:"Tap a square and type in the number and name of the guest you talked to — they have to match.<br>· Each filled square scores 1 point.<br>· Two Bonus challenges below the card, +10 points each: leave your contact to join the Founding Club, and share a wild event idea.<br>· Complete a line of 3 — across, down, or diagonally — for +3 bonus points. Each line counts once.<br>· The same number can be used only once per card, and never your own number.<br>· Switch themes and keep playing — your total is the sum across all themes.<br>· The board freezes at 5:30 PM. After that, no more fills; tap a filled square before the freeze to undo it.<br>Example: 5 filled squares with 1 completed line = 5 + 3 = 8 points."},
+ switchThemeBtn:{zh:"换个主题",en:"Switch theme"},
+ bonusH:{zh:"★ Bonus 加分",en:"★ Bonus points"},
+ bonusNote:{zh:"这两项不在卡片里，完成一项 +10 分，总分累计。",en:"These two live below the card — +10 points each, added to your total."},
+ bonusClubLabel:{zh:"我愿意留下联系方式，参与策划之后活动、加入 Glomere Founding Club",en:"I'd like to leave my contact to help plan future events and join the Glomere Founding Club"},
+ bonusClubPh:{zh:"微信ID / 邮箱 / 手机号",en:"WeChat ID / email / phone number"},
+ bonusIdeaLabel:{zh:"大开脑洞：想一个你希望能参与、但还没实现过的活动点子",en:"Dream big: an event idea you'd love to attend but haven't yet"},
+ bonusIdeaPh:{zh:"比如：午夜火锅船、城市寻宝夜……",en:"e.g. a midnight hot pot boat, a city treasure hunt…"},
+ bonusClubSave:{zh:"保存",en:"Save"},
+ bonusIdeaSave:{zh:"保存",en:"Save"},
+ bonusSaved:{zh:"✓ +10 已保存",en:"✓ +10 saved"},
+ bonusNeedProfile:{zh:"请先在上面保存你的资料。",en:"Please save your profile above first."},
+ bonusNeedContact:{zh:"请打勾，并留一个联系方式。",en:"Please tick the box and leave a contact."},
+ bonusNeedIdea:{zh:"请先写一个活动点子。",en:"Please write an event idea first."},
+ bonusFrozen:{zh:"棋盘已冻结，Bonus 也截止了。",en:"The board is frozen — bonus challenges are closed too."},
  boardManualNote:{zh:"手动冻结仅限主持人，仅用于测试/彩排，在“主持人”标签页里。它不是计时器。",en:"Manual freeze override is host-only, for testing/dry-run only, in the Host tab. It is not a timer."},
  hostAccessH2:{zh:"主持人权限",en:"Host access"},
  hostAccessNote:{zh:"这个标签页仅限主持人。输入主持人密码可解锁嘉宾名单导入和手动冻结。嘉宾绝不能看到这个密码。",en:"This tab is host-only. Enter the host code to unlock guest-list import and the manual freeze override. Guests should never see this code."},
@@ -320,7 +344,6 @@ const I18N = {
  lblCsv:{zh:"嘉宾名单（CSV）",en:"Guest list (CSV)"},
  loadCsvBtn:{zh:"导入这份嘉宾名单",en:"Load this guest list"},
  resetBtn:{zh:"恢复演示嘉宾",en:"Restore demo guests"},
- searchLabel:{zh:"按号码或名字搜索",en:"Search by number or name"},
  cancelBtn:{zh:"取消",en:"Cancel"}
 };
 function setLang(l){
@@ -334,7 +357,8 @@ function setLang(l){
   const gn = document.getElementById("guestNum"); if (gn) gn.placeholder = l === "zh" ? "例如：12" : "e.g. 12";
   const gnm = document.getElementById("guestName"); if (gnm) gnm.placeholder = l === "zh" ? "例如：小美" : "e.g. Maya";
   const hc = document.getElementById("hostCode"); if (hc) hc.placeholder = l === "zh" ? "输入主持人密码" : "Enter host code";
-  const sr = document.getElementById("search"); if (sr) sr.placeholder = l === "zh" ? "输入号码或名字…" : "Type a number or name…";
+  const bc = document.getElementById("bonusClubContact"); if (bc) bc.placeholder = I18N.bonusClubPh[lang];
+  const bi = document.getElementById("bonusIdeaText"); if (bi) bi.placeholder = I18N.bonusIdeaPh[lang];
   const mb = document.querySelector('#mbtiSelect option[value=""]'); if (mb) mb.textContent = l === "zh" ? "还不知道" : "I don't know yet";
   renderThemes(); renderProfileTraits(); renderCountdown(); renderAll();
 }
@@ -347,6 +371,7 @@ let player = {num:null, name:"", mbti:"", tags:[]};
 let theme = "mbti";
 let card = [];
 let fills = {};
+let localCards = {}; // Unsaved card+fills per theme: switching themes before check-in never loses points.
 let frozen = false;
 let currentCell = null;
 
@@ -382,17 +407,77 @@ function score(){ const f=Object.keys(fills).length; return f + linesCompleted()
 function renderThemes(){
   const html = THEMES.map(t=>`<button class="${t.id===theme?"on":""}" onclick="setTheme('${t.id}')">${lang==="zh"?(t.nameZh||t.name):t.name}<small>${lang==="zh"?(t.subZh||t.sub):t.sub}</small></button>`).join("");
   document.getElementById("themes").innerHTML = html;
-  document.getElementById("themeDesc").textContent = lang==="zh" ? (THEMES.find(t=>t.id===theme).descZh||THEMES.find(t=>t.id===theme).desc) : THEMES.find(t=>t.id===theme).desc;
-  document.getElementById("boardNote").textContent = lang==="zh" ? "实时榜 · "+themeNameZh()+ "。排行榜只按开启的对话数排名，绝不按受欢迎程度。每一行显示号码 + 名字或昵称，以嘉宾自己选的为准。" : "Live board · "+themeName()+". Leaderboard ranks conversations started, never desirability. Each row shows number + first name or nickname, whatever that guest chose.";
+  document.getElementById("boardNote").textContent = lang==="zh" ? "实时榜 · "+themeNameZh()+ "。排行榜只按开启的对话数排名，绝不按受欢迎程度。每一行只显示名字，不显示号码。" : "Live board · "+themeName()+". Leaderboard ranks conversations started, never desirability. Each row shows the name only, no guest number.";
 }
-async function setTheme(id){ theme=id; renderThemes(); if (supa && myAttendeeId) { await loadLive(); const mc=(window.__liveCards||[]).find(c=>c.attendee_id===myAttendeeId && c.theme===theme); if (mc) { myCardId=mc.id; card=mc.cells||[]; } else { generateCard(); } renderAll(); } else { generateCard(); renderAll(); } }
+async function setTheme(id){ if (!myAttendeeId) localCards[theme] = {card: [...card], fills: {...fills}}; theme=id; renderThemes(); if (supa && myAttendeeId) { await loadLive(); const mc=(window.__liveCards||[]).find(c=>c.attendee_id===myAttendeeId && c.theme===theme); if (mc) { myCardId=mc.id; card=mc.cells||[]; } else { generateCard(); const ins = await supa.from("bingo_cards").insert({event_id: EVENT_ID, attendee_id: myAttendeeId, cells: card, theme: theme}).select().single(); if (!ins.error) { myCardId=ins.data.id; await loadLive(); } else { myCardId=null; alert(lang==="zh"?"换主题失败，请再试一次。":"Could not switch theme, please try again."); } } renderAll(); } else { const st = localCards[theme]; if (st && st.card.length) { card=[...st.card]; fills={...st.fills}; } else generateCard(); renderAll(); } }
 function cumulativeScore(){
   const cards = window.__liveCards || [];
+  const me = myGuest();
+  const bonus = me ? bonusPointsFor(me) : 0;
   if (myAttendeeId && cards.length) {
     const mine = cards.filter(c=>c.attendee_id===myAttendeeId);
-    if (mine.length) return mine.reduce((s,c)=>s+cardScoreFor(c, window.__liveFills||{}), 0);
+    if (mine.length) return mine.reduce((s,c)=>s+cardScoreFor(c, window.__liveFills||{}), 0) + bonus;
   }
-  return score();
+  // Not live yet: total = current card + saved cards from other themes.
+  // Points are never lost on a theme switch, even before check-in.
+  let total = score();
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const addFills = (fillsObj)=>{ const idx=new Set(Object.keys(fillsObj).map(Number)); total += idx.size + lines.filter(l=>l.every(i=>idx.has(i))).length*3; };
+  if (typeof mockStore !== "undefined" && player.num) {
+    for (const k in mockStore){
+      const sep = k.indexOf(":");
+      if (k.slice(0,sep) !== String(player.num) || k.slice(sep+1) === theme) continue;
+      addFills(mockStore[k].fills);
+    }
+  } else {
+    for (const k in localCards){ if (k !== theme) addFills(localCards[k].fills); }
+  }
+  return total + bonus;
+}
+// Bonus challenges (below the card, not on the grid): +10 each.
+// Stored as "bonus:club:<contact>" / "bonus:idea:<text>" in the guest's interests.
+function bonusMarkers(g){ return (g.tags||[]).filter(t=>t.indexOf("bonus:")===0); }
+function bonusPointsFor(g){ return bonusMarkers(g).length * 10; }
+function bonusValue(g, kind){ const m=(g.tags||[]).find(t=>t.indexOf("bonus:"+kind+":")===0); return m ? m.slice(("bonus:"+kind+":").length) : ""; }
+function myGuest(){ return guests.find(g=>g.num===player.num) || null; }
+async function setBonus(kind, value){
+  const me = myGuest();
+  if (!me) { alert(lang==="zh"?I18N.bonusNeedProfile.zh:I18N.bonusNeedProfile.en); return; }
+  syncFrozen(); if (frozen) { alert(lang==="zh"?I18N.bonusFrozen.zh:I18N.bonusFrozen.en); return; }
+  const tags = (me.tags||[]).filter(t=>t.indexOf("bonus:"+kind+":")!==0);
+  if (value) tags.push("bonus:"+kind+":"+value);
+  if (supa && myAttendeeId) {
+    const r = await supa.from("attendees").update({interests: tags}).eq("id", myAttendeeId);
+    if (r.error) { alert((lang==="zh"?"保存失败：":"Could not save: ") + r.error.message); return; }
+    await loadLive();
+  } else { me.tags = tags; renderAll(); }
+}
+function saveBonusClub(){
+  const yes = document.getElementById("bonusClubYes").checked;
+  const contact = document.getElementById("bonusClubContact").value.trim();
+  if (!yes) { setBonus("club", null); return; }
+  if (!contact) { alert(lang==="zh"?I18N.bonusNeedContact.zh:I18N.bonusNeedContact.en); return; }
+  setBonus("club", contact);
+}
+function saveBonusIdea(){
+  const text = document.getElementById("bonusIdeaText").value.trim();
+  if (!text) { alert(lang==="zh"?I18N.bonusNeedIdea.zh:I18N.bonusNeedIdea.en); return; }
+  setBonus("idea", text);
+}
+function renderBonus(){
+  const me = myGuest();
+  const club = me ? bonusValue(me, "club") : "";
+  const idea = me ? bonusValue(me, "idea") : "";
+  const yesEl = document.getElementById("bonusClubYes");
+  const contactEl = document.getElementById("bonusClubContact");
+  const ideaEl = document.getElementById("bonusIdeaText");
+  if (yesEl) yesEl.checked = !!club;
+  // Don't clobber text the guest is typing right now.
+  if (contactEl && document.activeElement !== contactEl) contactEl.value = club;
+  if (ideaEl && document.activeElement !== ideaEl) ideaEl.value = idea;
+  const saved = lang==="zh" ? I18N.bonusSaved.zh : I18N.bonusSaved.en;
+  const cs = document.getElementById("bonusClubState"); if (cs) cs.textContent = club ? saved : "";
+  const is = document.getElementById("bonusIdeaState"); if (is) is.textContent = idea ? saved : "";
 }
 function renderCard(){
   const grid=document.getElementById("grid"); grid.innerHTML="";
@@ -401,7 +486,7 @@ function renderCard(){
     const num=fills[i];
     d.innerHTML = num!==undefined
       ? `<div class="num">#${num}</div><small>${traitMain(TRAITS[theme][t])} · ${lang==="zh"?"点一下撤销":"tap to undo"}</small>`
-      : `<div class="trait">${traitMain(TRAITS[theme][t])}</div><div class="zh">${traitSub(TRAITS[theme][t])}</div><small>${lang==="zh"?"点一下找号码":"tap to find a number"}</small>`;
+      : `<div class="trait">${traitMain(TRAITS[theme][t])}</div><div class="zh">${traitSub(TRAITS[theme][t])}</div>`;
     d.onclick=async ()=>{ syncFrozen(); if(frozen) return; if(fills[i]!==undefined){ if (supa && myCardId) { await supa.from("fills").delete().eq("card_id", myCardId).eq("cell_index", i); await loadLive(); } else { delete fills[i]; renderAll(); } } else { currentCell=i; openModal(); } };
     grid.appendChild(d);
   });
@@ -422,18 +507,18 @@ function renderBoard(){
   const fillsByCard = window.__liveFills || {};
   let rows = guests.map(g=>{
     const myCards = cards.filter(c=>c.attendee_id===g._id);
-    const pts = myCards.reduce((s,c)=>s+cardScoreFor(c, fillsByCard), 0);
+    const pts = myCards.reduce((s,c)=>s+cardScoreFor(c, fillsByCard), 0) + bonusPointsFor(g);
     const me = (myAttendeeId && g._id===myAttendeeId) || (player.num && g.num===player.num);
     return {g, pts, me};
   });
   rows.sort((a,b)=>b.pts-a.pts);
   document.getElementById("board").innerHTML = rows.length ? rows.map((r,i)=>`
     <div class="boardrow"><div class="rank ${i===0?"top":""}">${i+1}</div>
-    <div style="flex:1">${display(r.g)}${r.me?(lang==="zh"?" （你）":" (you)"):""}</div>
+    <div style="flex:1">${r.g.name}${r.me?(lang==="zh"?" （你）":" (you)"):""}</div>
     <b>${r.pts} ${lang==="zh"?"分":"pts"}</b></div>`).join("") : `<p class="note">${lang==="zh"?"还没有嘉宾。在上面保存你的资料，加入实时榜。":"No guests yet. Save your profile above to join the live board."}</p>`;
   const fb=document.getElementById("freezeBtn"); if(fb) fb.textContent = freezeBtnText();
 }
-function renderAll(){ renderCard(); renderBoard(); }
+function renderAll(){ renderCard(); renderBoard(); renderBonus(); }
 function showTab(t){
   ["play","board","host"].forEach(k=>{
     document.getElementById("view"+k[0].toUpperCase()+k.slice(1)).classList.toggle("hidden", k!==t);
@@ -443,41 +528,42 @@ function showTab(t){
 function openModal(){
   const t=card[currentCell];
   document.getElementById("modalTitle").textContent = lang==="zh" ? "跟谁聊了「"+TRAITS[theme][t].zh+"」？" : "Who did you talk about \u201c"+TRAITS[theme][t].en+"\u201d with?";
-  document.getElementById("search").value=""; renderPeople();
+  document.getElementById("fillNumLabel").textContent = lang==="zh" ? "TA 的号码" : "Their number";
+  document.getElementById("fillNum").placeholder = lang==="zh" ? "名牌上的号码" : "Number on their name tag";
+  document.getElementById("fillNum").value = "";
+  document.getElementById("fillNameLabel").textContent = lang==="zh" ? "TA 的名字或昵称" : "Their first name or nickname";
+  document.getElementById("fillName").placeholder = lang==="zh" ? "名牌上的名字" : "Name on their name tag";
+  document.getElementById("fillName").value = "";
+  document.getElementById("fillHint").textContent = lang==="zh" ? "号码和名字要对得上，才填得进去。" : "The number and name have to match.";
+  document.getElementById("fillConfirmBtn").textContent = lang==="zh" ? "填这一格" : "Fill this square";
   document.getElementById("modal").classList.add("open");
 }
 function closeModal(){ document.getElementById("modal").classList.remove("open"); }
-function renderPeople(){
-  const q=(document.getElementById("search").value||"").toLowerCase();
-  // Any guest counts: you talked to them, you pick their number.
-  // No trait match, no "already used" block, same number can fill more than one square.
-  const list=guests.filter(g=>g.num!==player.num && (String(g.num).includes(q) || g.name.toLowerCase().includes(q)));
-  document.getElementById("people").innerHTML = list.length ? list.map(g=>`
-    <button class="person" onclick="pickPerson(${g.num})">
-      <span class="num">#${g.num}</span>
-      <span style="flex:1"><b>${display(g)}</b><br><span style="font-size:13px;color:#666">${lang==="zh"?"跟 TA 聊过这个话题，就可以填 #"+g.num:"Talked about this with them? Tap to fill with #"+g.num}</span></span>
-    </button>`).join("")
-    : `<p class="note">${lang==="zh"?"还没有其他嘉宾。先让对方在上面保存资料，加入实时榜。":"No other guests yet. Ask them to save their profile above to join the live board."}</p>`;
-}
-async function pickPerson(num){
+async function confirmFill(){
   if (frozen) return;
+  const num = Number(document.getElementById("fillNum").value);
+  const name = (document.getElementById("fillName").value||"").trim();
+  if (!num || !name) { alert(lang==="zh"?"请同时输入号码和名字。":"Enter both a number and a name."); return; }
+  if (player.num && num === player.num) { alert(lang==="zh"?"不能填自己的号码。":"You can't fill with your own number."); return; }
+  const used = new Set(Object.values(fills).map(Number));
+  if (used.has(num)) { alert(lang==="zh"?"这个号码在这张卡上已经用过了。":"That number is already used on this card."); return; }
   const guest = guests.find(g=>g.num===num);
-  if (!guest || !guest._id) { alert(lang==="zh"?"这位嘉宾还没有加入现场房间。":"That guest is not in the live room yet."); return; }
+  if (!guest) { alert(lang==="zh"?"没有这个号码，请再确认一下。":"No guest has that number — please double-check."); return; }
+  if (guest.name.trim().toLowerCase() !== name.toLowerCase()) { alert(lang==="zh"?"号码和名字对不上，请再确认一下。":"That number and name don't match — please double-check."); return; }
   if (supa && myCardId) {
+    if (!guest._id) { alert(lang==="zh"?"这位嘉宾还没有加入现场房间。":"That guest is not in the live room yet."); return; }
     syncFrozen(); if (frozen) { renderAll(); return; }
     const { error } = await supa.from("fills").insert({card_id: myCardId, cell_index: currentCell, filled_attendee_id: guest._id});
-    if (error) { alert(lang==="zh"?"填不上这一格（可能已经填过，或这个号码已经在你的卡片上了）。":"Could not fill that square (it may already be filled, or that number is already on your card)."); return; }
+    if (error) { alert(lang==="zh"?"填不上这一格，请再试一次。":"Could not fill that square, please try again."); return; }
     closeModal(); await loadLive();
   } else { fills[currentCell]=num; closeModal(); renderAll(); }
 }
-async function newCard(){
-  syncFrozen(); if(frozen) return;
-  generateCard();
-  if (supa && myCardId) {
-    await supa.from("fills").delete().eq("card_id", myCardId);
-    await supa.from("bingo_cards").update({cells: card}).eq("id", myCardId);
-    await loadLive();
-  } else renderAll();
+function nextTheme(){
+  // Cycle to the next theme. Each theme keeps its own card and fills;
+  // the total score carries over, so nothing is wiped.
+  const ids = THEMES.map(t=>t.id);
+  const i = ids.indexOf(theme);
+  setTheme(ids[(i+1)%ids.length]);
 }
 async function toggleFreeze(){
   manualFrozen = !manualFrozen;
@@ -501,13 +587,15 @@ function unlockHost(){
   else alert(lang==="zh"?"主持人密码不对。":"Wrong host code.");
 }
 function lockHost(){ hostLocked=true; const el=document.getElementById("hostCode"); if(el) el.value=""; renderHost(); }
-// Display-only countdown, no timer controls. Bingo starts at opening (15:30 PT, Nov 8), the
+// NO countdown, no timer controls. Bingo starts at check-in (15:00 PT, Nov 8), the
 // leaderboard is live, and it freezes hard at 17:30 PT on Nov 8
 // (2026-11-09 01:30:00 UTC). The Host tab keeps only a manual
 // Freeze/Unfreeze toggle for testing/dry-run, not a timer.
+// Upfront facts, re-added Nov 5 (revised): a few simple facts about you, so
+// others get a sense of who you are. Conversation starters, not verified truth.
 function renderProfileTraits(){
   const container=document.getElementById("profileTraits"); if(!container) return;
-  const groups=[["seattle",lang==="zh"?"西雅图生活":"Seattle Life"],["food",lang==="zh"?"美食与聚会":"Food & Hangouts"],["mbti",lang==="zh"?"MBTI补充":"MBTI extras"],["stories",lang==="zh"?"人生故事":"Life Stories"]];
+  const groups=[["seattle",lang==="zh"?"西雅图生活":"Seattle Life"],["mbti",lang==="zh"?"MBTI补充":"MBTI extras"],["stories",lang==="zh"?"人生故事":"Life Stories"]];
   container.innerHTML = groups.map(([tid, label])=>{
     const keys=Object.keys(TRAITS[tid]).filter(k=>!(tid==="mbti" && k.length===1));
     const checks=keys.map(k=>`<label><input type="checkbox" data-trait="${k}"> ${lang==="zh"?TRAITS[tid][k].zh:TRAITS[tid][k].en}</label>`).join("");
@@ -517,16 +605,11 @@ function renderProfileTraits(){
 function readProfileTraits(){
   return Array.from(document.querySelectorAll('#profileTraits input[type="checkbox"]:checked')).map(el=>el.getAttribute("data-trait"));
 }
-function setProfileTraits(tags){
-  document.querySelectorAll('#profileTraits input[type="checkbox"]').forEach(el=>{
-    el.checked = tags.includes(el.getAttribute("data-trait"));
-  });
-}
 async function startPlayer(){
   const num=Number(document.getElementById("guestNum").value);
   const name=(document.getElementById("guestName").value||"").trim();
   const mbti=(document.getElementById("mbtiSelect").value||"").toUpperCase();
-  const tags=[]; // No upfront trait selection: bingo is for conversation, not accuracy.
+  const tags=[]; // Step 4 facts removed Nov 7: no fact check, just let people play.
   if(!num || !name){ alert(lang==="zh"?"请同时输入嘉宾号码和名字或昵称。":"Enter both: a guest number and a first name or nickname."); return; }
   syncFrozen(); if (frozen) { alert(lang==="zh"?"棋盘已冻结——不能再填格或换新卡片。":"The board is frozen — no more fills or new cards."); return; }
   player={num, name, mbti, tags};
@@ -534,7 +617,8 @@ async function startPlayer(){
     const existing = await supa.from("attendees").select("*").eq("event_id", EVENT_ID).eq("guest_number", num).single();
     let att = existing.data;
     if (att) {
-      const upd = await supa.from("attendees").update({display_name: name, mbti: mbti, interests: tags}).eq("id", att.id).select().single();
+      const keepBonus = (att.interests||[]).filter(t=>t.indexOf("bonus:")===0);
+      const upd = await supa.from("attendees").update({display_name: name, mbti: mbti, interests: [...tags, ...keepBonus]}).eq("id", att.id).select().single();
       if (!upd.error) att = upd.data;
     } else {
       const ins = await supa.from("attendees").insert({event_id: EVENT_ID, guest_number: num, display_name: name, mbti: mbti, interests: tags}).select().single();
@@ -545,16 +629,26 @@ async function startPlayer(){
     await loadLive();
     const myCards = (window.__liveCards || []).filter(c=>c.attendee_id===myAttendeeId && c.theme===theme);
     if (!myCards.length) {
-      generateCard();
+      // Keep the card (and any fills) made before saving: never regenerate here.
+      if (!card.length) generateCard();
       const ins = await supa.from("bingo_cards").insert({event_id: EVENT_ID, attendee_id: myAttendeeId, cells: card, theme: theme}).select().single();
-      if (!ins.error) myCardId = ins.data.id;
+      if (!ins.error) {
+        myCardId = ins.data.id;
+        // Migrate fills made before saving, so those points survive check-in.
+        for (const ci of Object.keys(fills)) {
+          const g = guests.find(x=>x.num===fills[ci]);
+          if (g && g._id && fills[ci] !== num) await supa.from("fills").insert({card_id: myCardId, cell_index: Number(ci), filled_attendee_id: g._id});
+        }
+      }
     } else { myCardId = myCards[0].id; card = myCards[0].cells || card; }
     await loadLive();
   } else {
     const existing=guests.find(g=>g.num===num);
-    if(existing){ existing.name=name; existing.mbti=mbti; existing.tags=tags; }
+    if(existing){ existing.name=name; existing.mbti=mbti; existing.tags=[...tags, ...(existing.tags||[]).filter(t=>t.indexOf("bonus:")===0)]; }
     else guests.push({num, name, mbti, tags});
-    generateCard();
+    // Keep any card/fills made before saving; only deal a fresh card if there is none.
+    if (typeof mockLoadFor === "function" && mockLoadFor(num, theme)) { /* restored */ }
+    else { const st = localCards[theme]; if (st && st.card.length) { card=[...st.card]; fills={...st.fills}; } else generateCard(); }
   }
   document.getElementById("youAre").innerHTML = lang==="zh" ? "你是 <b>"+display(player)+"</b>"+(mbti?" ("+mbti+")":"")+"。改上面的信息并点“保存我的资料”可以切换。" : "You are <b>"+display(player)+"</b>"+(mbti?" ("+mbti+")":"")+". Change the fields above and tap Save my profile to switch.";
   renderAll();
