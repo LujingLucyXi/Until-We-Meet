@@ -238,6 +238,7 @@ async function loadLive(){
     if (myAttendeeId) myCard = cards.find(c => c.attendee_id === myAttendeeId && c.theme === theme) || null;
     if (myCard) {
       myCardId = myCard.id; card = myCard.cells || [];
+      await sanitizeCard(true);
       const fl = await supa.from("fills").select("*").eq("card_id", myCard.id);
       fills = {};
       if (!fl.error) (fl.data || []).forEach(f => { fills[f.cell_index] = guests.find(g => g._id === f.filled_attendee_id)?.num; });
@@ -362,8 +363,8 @@ function setLang(l){
   const mb = document.querySelector('#mbtiSelect option[value=""]'); if (mb) mb.textContent = l === "zh" ? "还不知道" : "I don't know yet";
   renderThemes(); renderProfileTraits(); renderCountdown(); renderAll();
 }
-function traitMain(tr){ return lang === "zh" ? tr.zh : tr.en; }
-function traitSub(tr){ return lang === "zh" ? tr.en : tr.zh; }
+function traitMain(tr){ if(!tr) return ""; return lang === "zh" ? tr.zh : tr.en; }
+function traitSub(tr){ if(!tr) return ""; return lang === "zh" ? tr.en : tr.zh; }
 function freezeBtnText(){ return frozen ? (lang === "zh" ? "取消冻结棋盘" : "Unfreeze board") : (lang === "zh" ? "冻结棋盘" : "Freeze board"); }
 
 let guests = []; // LIVE: loaded from Supabase attendees for EVENT_ID; demo guests are not real attendees
@@ -396,6 +397,17 @@ function generateCard(){
   card = shuffle(all, rand).slice(0,9);
   fills = {};
 }
+async function sanitizeCard(persistRow){
+  // Old saved cards can hold prompt keys removed from this theme since (e.g. running, coffee).
+  // A missing key used to crash the grid after the first cell. Drop those keys, top the
+  // card back up to 9 from the current pool, and save it so it stays fixed.
+  const pool = TRAITS[theme] || {};
+  const clean = (card||[]).filter(k => pool[k]);
+  if (clean.length === 9 && clean.length === (card||[]).length) return;
+  const rest = shuffle(Object.keys(pool).filter(k => clean.indexOf(k)===-1), Math.random).slice(0, Math.max(0, 9-clean.length));
+  card = clean.concat(rest);
+  if (persistRow && supa && myCardId) { try { await supa.from("bingo_cards").update({cells: card}).eq("id", myCardId); } catch(e){} }
+}
 function display(g){ return "#"+g.num+" · "+g.name; }
 function themeName(){ return THEMES.find(t=>t.id===theme).name; }
 function themeNameZh(){ const t=THEMES.find(t=>t.id===theme); return t.nameZh||t.name; }
@@ -409,7 +421,7 @@ function renderThemes(){
   document.getElementById("themes").innerHTML = html;
   document.getElementById("boardNote").textContent = lang==="zh" ? "实时榜 · "+themeNameZh()+ "。排行榜只按开启的对话数排名，绝不按受欢迎程度。每一行只显示名字，不显示号码。" : "Live board · "+themeName()+". Leaderboard ranks conversations started, never desirability. Each row shows the name only, no guest number.";
 }
-async function setTheme(id){ if (!myAttendeeId) localCards[theme] = {card: [...card], fills: {...fills}}; theme=id; renderThemes(); if (supa && myAttendeeId) { await loadLive(); const mc=(window.__liveCards||[]).find(c=>c.attendee_id===myAttendeeId && c.theme===theme); if (mc) { myCardId=mc.id; card=mc.cells||[]; } else { generateCard(); const ins = await supa.from("bingo_cards").insert({event_id: EVENT_ID, attendee_id: myAttendeeId, cells: card, theme: theme}).select().single(); if (!ins.error) { myCardId=ins.data.id; await loadLive(); } else { myCardId=null; alert(lang==="zh"?"换主题失败，请再试一次。":"Could not switch theme, please try again."); } } renderAll(); } else { const st = localCards[theme]; if (st && st.card.length) { card=[...st.card]; fills={...st.fills}; } else generateCard(); renderAll(); } }
+async function setTheme(id){ if (!myAttendeeId) localCards[theme] = {card: [...card], fills: {...fills}}; theme=id; renderThemes(); if (supa && myAttendeeId) { await loadLive(); const mc=(window.__liveCards||[]).find(c=>c.attendee_id===myAttendeeId && c.theme===theme); if (mc) { myCardId=mc.id; card=mc.cells||[]; await sanitizeCard(true); } else { generateCard(); const ins = await supa.from("bingo_cards").insert({event_id: EVENT_ID, attendee_id: myAttendeeId, cells: card, theme: theme}).select().single(); if (!ins.error) { myCardId=ins.data.id; await loadLive(); } else { myCardId=null; alert(lang==="zh"?"换主题失败，请再试一次。":"Could not switch theme, please try again."); } } renderAll(); } else { const st = localCards[theme]; if (st && st.card.length) { card=[...st.card]; fills={...st.fills}; } else generateCard(); renderAll(); } }
 function cumulativeScore(){
   const cards = window.__liveCards || [];
   const me = myGuest();
