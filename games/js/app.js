@@ -249,6 +249,28 @@ function render() {
   const root = $('#screen');
   if (!root) return;
   if (isComposing()) return; // never destroy the DOM mid-composition
+  // Preserve ALL typed values across poll-driven re-renders: the DOM is
+  // replaced wholesale, so text typed into a field that is NOT currently
+  // focused would be wiped (e.g. the judge's first word-pair field after
+  // tapping the second one). Snapshot every input/textarea/select value
+  // before replacing innerHTML, keyed by id — roast textareas carry no id,
+  // so they are keyed by their data-roast-target instead — then restore
+  // them after the new HTML is in place. Checkboxes/radios have neither
+  // key and their state comes from app state, so they are untouched.
+  const fieldKey = (el) => el.id || (el.dataset && el.dataset.roastTarget ? `roast:${el.dataset.roastTarget}` : null);
+  const values = {};
+  root.querySelectorAll('input, textarea, select').forEach((el) => {
+    const key = fieldKey(el);
+    if (key && 'value' in el) values[key] = el.value;
+  });
+  const restoreValues = () => {
+    for (const [key, value] of Object.entries(values)) {
+      const el = key.startsWith('roast:')
+        ? root.querySelector(`[data-roast-target="${key.slice(6)}"]`)
+        : document.getElementById(key);
+      if (el && 'value' in el) el.value = value;
+    }
+  };
   // Preserve in-room typing: poll-driven re-renders replace #screen wholesale,
   // which would destroy a focused input and wipe what the user typed.
   const active = document.activeElement;
@@ -268,10 +290,11 @@ function render() {
       try { el.setSelectionRange(focus.selStart, focus.selEnd); } catch (_) {}
     }
   };
-  if (!view) { root.innerHTML = homeHtml(); restoreFocus(); return; }
-  if (view.room.status === 'lobby') { root.innerHTML = lobbyHtml(); restoreFocus(); return; }
-  if (view.room.status === 'finished') { root.innerHTML = finishedHtml(); restoreFocus(); return; }
+  if (!view) { root.innerHTML = homeHtml(); restoreValues(); restoreFocus(); return; }
+  if (view.room.status === 'lobby') { root.innerHTML = lobbyHtml(); restoreValues(); restoreFocus(); return; }
+  if (view.room.status === 'finished') { root.innerHTML = finishedHtml(); restoreValues(); restoreFocus(); return; }
   root.innerHTML = { party: partyHtml, twl: twlHtml, undercover: undercoverHtml, roast: roastHtml, nhie: nhieHtml, tod: todHtml, bomb: bombHtml }[view.room.game]();
+  restoreValues();
   restoreFocus();
   startCountdown();
 }
@@ -538,7 +561,7 @@ function undercoverHtml() {
     const role = st.lastEliminated.role;
     body += `<h2>${t('eliminated', { name: elim?.nickname || '?' })}</h2>`;
     body += `<p>${role === 'undercover' ? t('wasUndercover') : role === 'blank' ? t('wasBlank') : t('wasCivilian')}</p>`;
-    if (role !== 'undercover' && st.lastEliminated.word) body += `<p>${t('yourWord')}: ${esc(lang() === 'zh' ? st.lastEliminated.word : (st.lastEliminated.wordEn || st.lastEliminated.word))}</p>`;
+    if (role !== 'undercover' && st.lastEliminated.word) body += `<p>${t('elimWord', { name: elim?.nickname || '?' })}: ${esc(lang() === 'zh' ? st.lastEliminated.word : (st.lastEliminated.wordEn || st.lastEliminated.word))}</p>`;
     if (st.winnerSide === 'undercover') body += `<p>${t('undercoverWins')}</p>`;
     if (st.winnerSide) {
       if (st.pair) body += `<p>${t('wordPairWas', { a: lang() === 'zh' ? st.pair.zh_a : st.pair.en_a, b: lang() === 'zh' ? st.pair.zh_b : st.pair.en_b })}</p>`;

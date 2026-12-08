@@ -65,6 +65,7 @@ export const STR = {
   points: { zh: '{n} 分', en: '{n} pts' },
   you: { zh: '你', en: 'You' },
   yourWord: { zh: '你的词', en: 'Your word' },
+  elimWord: { zh: '{name} 的词', en: "{name}'s word" },
   noWord: { zh: '你是空白牌，没有词，靠编也要混过去！', en: 'You are the blank — no word. Bluff your way through!' },
   undercoverWord: { zh: '你是卧底，你的词是', en: 'You are the undercover. Your word is' },
   writeClue: { zh: '写一句关于你的词的提示（别直接说出词）', en: 'Write a one-line clue about your word (don’t say the word itself)' },
