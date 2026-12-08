@@ -1,1 +1,538 @@
-{"note":"28 pairs: 10 from the expansion file (2026-11-20; skipped 滑雪/滑冰, already live, and 啤酒/红酒, duplicates Beer/Wine) + 18 authored for the V0 launch (2026-11-21) in the same close-pair style. The ORIGINAL 18 pairs live only inside the Muse artifact and are NOT included here — see README 'Known gap'. Also avoid repeating: 火锅/烧烤, 苹果/梨, 咖啡/茶.","pairs":[{"en_a":"Hot pot","en_b":"Malatang","id":"pair-01","zh_a":"火锅","zh_b":"麻辣烫"},{"en_a":"Dumplings","en_b":"Wontons","id":"pair-02","zh_a":"饺子","zh_b":"馄饨"},{"en_a":"Rice","en_b":"Noodles","id":"pair-03","zh_a":"米饭","zh_b":"面条"},{"en_a":"Climbing a mountain","en_b":"Hiking","id":"pair-04","zh_a":"爬山","zh_b":"徒步"},{"en_a":"Movie","en_b":"TV series","id":"pair-05","zh_a":"电影","zh_b":"电视剧"},{"en_a":"Coke","en_b":"Sprite","id":"pair-06","zh_a":"可乐","zh_b":"雪碧"},{"en_a":"Zongzi","en_b":"Tangyuan","id":"pair-07","zh_a":"粽子","zh_b":"汤圆"},{"en_a":"Plane","en_b":"High-speed rail","id":"pair-08","zh_a":"飞机","zh_b":"高铁"},{"en_a":"Umbrella","en_b":"Raincoat","id":"pair-09","zh_a":"雨伞","zh_b":"雨衣"},{"en_a":"Piano","en_b":"Guitar","id":"pair-10","zh_a":"钢琴","zh_b":"吉他"},{"en_a":"Bread","en_b":"Cake","id":"pair-11","zh_a":"面包","zh_b":"蛋糕"},{"en_a":"Milk","en_b":"Soy milk","id":"pair-12","zh_a":"牛奶","zh_b":"豆浆"},{"en_a":"Running","en_b":"Swimming","id":"pair-13","zh_a":"跑步","zh_b":"游泳"},{"en_a":"Singing","en_b":"Dancing","id":"pair-14","zh_a":"唱歌","zh_b":"跳舞"},{"en_a":"Spring","en_b":"Autumn","id":"pair-15","zh_a":"春天","zh_b":"秋天"},{"en_a":"Cat","en_b":"Dog","id":"pair-16","zh_a":"猫","zh_b":"狗"},{"en_a":"Phone","en_b":"Computer","id":"pair-17","zh_a":"手机","zh_b":"电脑"},{"en_a":"Winter","en_b":"Summer","id":"pair-18","zh_a":"冬天","zh_b":"夏天"},{"en_a":"Train","en_b":"Car","id":"pair-19","zh_a":"火车","zh_b":"汽车"},{"en_a":"Milk tea","en_b":"Juice","id":"pair-20","zh_a":"奶茶","zh_b":"果汁"},{"en_a":"Basketball","en_b":"Soccer","id":"pair-21","zh_a":"篮球","zh_b":"足球"},{"en_a":"Beach","en_b":"Mountain top","id":"pair-22","zh_a":"海边","zh_b":"山顶"},{"en_a":"Breakfast","en_b":"Late-night snack","id":"pair-23","zh_a":"早餐","zh_b":"夜宵"},{"en_a":"Cinema","en_b":"Home","id":"pair-24","zh_a":"电影院","zh_b":"家里"},{"en_a":"Red envelope","en_b":"Gift","id":"pair-25","zh_a":"红包","zh_b":"礼物"},{"en_a":"Glasses","en_b":"Sunglasses","id":"pair-26","zh_a":"眼镜","zh_b":"墨镜"},{"en_a":"Bicycle","en_b":"E-bike","id":"pair-27","zh_a":"自行车","zh_b":"电动车"},{"en_a":"Fountain pen","en_b":"Pencil","id":"pair-28","zh_a":"钢笔","zh_b":"铅笔"}],"version":"v0-2026-11-21"}
+{
+  "note": "28 pairs: 10 from the expansion file (2026-11-20; skipped 滑雪/滑冰, already live, and 啤酒/红酒, duplicates Beer/Wine) + 18 authored for the V0 launch (2026-11-21) in the same close-pair style. The ORIGINAL 18 pairs live only inside the Muse artifact and are NOT included here — see README 'Known gap'. Also avoid repeating: 火锅/烧烤, 苹果/梨, 咖啡/茶.",
+  "pairs": [
+    {
+      "en_a": "Hot pot",
+      "en_b": "Malatang",
+      "id": "pair-01",
+      "zh_a": "火锅",
+      "zh_b": "麻辣烫",
+      "clues_a": [
+        "一家人围着吃",
+        "自己涮",
+        "鸳鸯锅",
+        "吃完一身味"
+      ],
+      "clues_b": [
+        "按斤称",
+        "自选菜",
+        "一个人吃也方便",
+        "串串烫熟了捞出来"
+      ]
+    },
+    {
+      "en_a": "Dumplings",
+      "en_b": "Wontons",
+      "id": "pair-02",
+      "zh_a": "饺子",
+      "zh_b": "馄饨",
+      "clues_a": [
+        "过年必吃",
+        "蘸醋吃",
+        "皮是擀出来的",
+        "一口一个"
+      ],
+      "clues_b": [
+        "皮薄得透明",
+        "连汤一起喝",
+        "馅儿小小的",
+        "早餐常吃"
+      ]
+    },
+    {
+      "en_a": "Rice",
+      "en_b": "Noodles",
+      "id": "pair-03",
+      "zh_a": "米饭",
+      "zh_b": "面条",
+      "clues_a": [
+        "配菜吃",
+        "一碗一碗盛",
+        "用电饭煲做",
+        "粒粒分明"
+      ],
+      "clues_b": [
+        "用筷子挑起来",
+        "汤里捞",
+        "拉面抻出来的",
+        "吸溜着吃"
+      ]
+    },
+    {
+      "en_a": "Climbing a mountain",
+      "en_b": "Hiking",
+      "id": "pair-04",
+      "zh_a": "爬山",
+      "zh_b": "徒步",
+      "clues_a": [
+        "越往上越累",
+        "登顶看风景",
+        "台阶很多",
+        "膝盖受不了"
+      ],
+      "clues_b": [
+        "走平路为主",
+        "背着大包走",
+        "一走就是几小时",
+        "沿途慢慢看"
+      ]
+    },
+    {
+      "en_a": "Movie",
+      "en_b": "TV series",
+      "id": "pair-05",
+      "zh_a": "电影",
+      "zh_b": "电视剧",
+      "clues_a": [
+        "两个小时看完",
+        "有片尾彩蛋",
+        "一张票看一次",
+        "看完要散场"
+      ],
+      "clues_b": [
+        "一追就是几十集",
+        "每天更新两集",
+        "边吃饭边看",
+        "容易烂尾"
+      ]
+    },
+    {
+      "en_a": "Coke",
+      "en_b": "Sprite",
+      "id": "pair-06",
+      "zh_a": "可乐",
+      "zh_b": "雪碧",
+      "clues_a": [
+        "黑色的",
+        "配炸鸡",
+        "气很足",
+        "焦糖味"
+      ],
+      "clues_b": [
+        "透明的",
+        "柠檬味",
+        "配火锅解辣",
+        "冰镇了才好喝"
+      ]
+    },
+    {
+      "en_a": "Zongzi",
+      "en_b": "Tangyuan",
+      "id": "pair-07",
+      "zh_a": "粽子",
+      "zh_b": "汤圆",
+      "clues_a": [
+        "叶子包的",
+        "端午节吃",
+        "有咸有甜",
+        "三角形的"
+      ],
+      "clues_b": [
+        "元宵节吃",
+        "圆圆的",
+        "黑芝麻馅",
+        "煮在水里浮起来"
+      ]
+    },
+    {
+      "en_a": "Plane",
+      "en_b": "High-speed rail",
+      "id": "pair-08",
+      "zh_a": "飞机",
+      "zh_b": "高铁",
+      "clues_a": [
+        "起飞前要关机",
+        "有空姐",
+        "云层上面飞",
+        "怕晚点也怕颠簸"
+      ],
+      "clues_b": [
+        "准点率很高",
+        "座位能充电",
+        "窗外风景嗖嗖过",
+        "二等座"
+      ]
+    },
+    {
+      "en_a": "Umbrella",
+      "en_b": "Raincoat",
+      "id": "pair-09",
+      "zh_a": "雨伞",
+      "zh_b": "雨衣",
+      "clues_a": [
+        "撑开的",
+        "折叠的能放包里",
+        "遮雨也遮太阳",
+        "容易丢"
+      ],
+      "clues_b": [
+        "穿在身上的",
+        "骑车必备",
+        "全身都罩住",
+        "透明的"
+      ]
+    },
+    {
+      "en_a": "Piano",
+      "en_b": "Guitar",
+      "id": "pair-10",
+      "zh_a": "钢琴",
+      "zh_b": "吉他",
+      "clues_a": [
+        "黑白键",
+        "坐着弹",
+        "88 个键",
+        "搬家最头疼"
+      ],
+      "clues_b": [
+        "抱着弹",
+        "六根弦",
+        "能背着走",
+        "扫弦很好听"
+      ]
+    },
+    {
+      "en_a": "Bread",
+      "en_b": "Cake",
+      "id": "pair-11",
+      "zh_a": "面包",
+      "zh_b": "蛋糕",
+      "clues_a": [
+        "每天早上吃",
+        "能当主食",
+        "烤得香香的",
+        "切片抹黄油"
+      ],
+      "clues_b": [
+        "过生日才吃",
+        "上面插蜡烛",
+        "奶油很多",
+        "一层一层的"
+      ]
+    },
+    {
+      "en_a": "Milk",
+      "en_b": "Soy milk",
+      "id": "pair-12",
+      "zh_a": "牛奶",
+      "zh_b": "豆浆",
+      "clues_a": [
+        "白白的",
+        "补钙",
+        "加热了喝",
+        "配面包"
+      ],
+      "clues_b": [
+        "黄豆磨的",
+        "早餐摊现磨",
+        "有点豆腥味",
+        "油条的好搭档"
+      ]
+    },
+    {
+      "en_a": "Running",
+      "en_b": "Swimming",
+      "id": "pair-13",
+      "zh_a": "跑步",
+      "zh_b": "游泳",
+      "clues_a": [
+        "一双鞋就能开始",
+        "膝盖容易疼",
+        "听歌",
+        "马拉松"
+      ],
+      "clues_b": [
+        "在水里",
+        "呛过水",
+        "全身都动",
+        "浮在水面上"
+      ]
+    },
+    {
+      "en_a": "Singing",
+      "en_b": "Dancing",
+      "id": "pair-14",
+      "zh_a": "唱歌",
+      "zh_b": "跳舞",
+      "clues_a": [
+        "用嗓子",
+        "KTV 必备",
+        "跑调也敢上",
+        "需要气息"
+      ],
+      "clues_b": [
+        "用身体",
+        "要记动作",
+        "广场上也有人",
+        "节奏感很重要"
+      ]
+    },
+    {
+      "en_a": "Spring",
+      "en_b": "Autumn",
+      "id": "pair-15",
+      "zh_a": "春天",
+      "zh_b": "秋天",
+      "clues_a": [
+        "花开了",
+        "风很软",
+        "容易犯困",
+        "放风筝的季节"
+      ],
+      "clues_b": [
+        "叶子黄了",
+        "贴秋膘",
+        "早晚凉",
+        "桂花香"
+      ]
+    },
+    {
+      "en_a": "Cat",
+      "en_b": "Dog",
+      "id": "pair-16",
+      "zh_a": "猫",
+      "zh_b": "狗",
+      "clues_a": [
+        "高冷",
+        "爱晒太阳",
+        "会踩奶",
+        "掉毛厉害"
+      ],
+      "clues_b": [
+        "摇尾巴",
+        "出门要遛",
+        "很粘人",
+        "会叼拖鞋"
+      ]
+    },
+    {
+      "en_a": "Phone",
+      "en_b": "Computer",
+      "id": "pair-17",
+      "zh_a": "手机",
+      "zh_b": "电脑",
+      "clues_a": [
+        "随身带",
+        "刷视频停不下来",
+        "电量焦虑",
+        "睡觉前还要看一眼"
+      ],
+      "clues_b": [
+        "放在桌上",
+        "敲键盘",
+        "屏幕大",
+        "办公离不开"
+      ]
+    },
+    {
+      "en_a": "Winter",
+      "en_b": "Summer",
+      "id": "pair-18",
+      "zh_a": "冬天",
+      "zh_b": "夏天",
+      "clues_a": [
+        "穿羽绒服",
+        "手脚冰凉",
+        "下雪",
+        "想吃火锅"
+      ],
+      "clues_b": [
+        "穿短袖",
+        "蚊子多",
+        "冰西瓜",
+        "空调续命"
+      ]
+    },
+    {
+      "en_a": "Train",
+      "en_b": "Car",
+      "id": "pair-19",
+      "zh_a": "火车",
+      "zh_b": "汽车",
+      "clues_a": [
+        "铁轨上跑",
+        "卧铺能睡觉",
+        "站台上等",
+        "绿皮车"
+      ],
+      "clues_b": [
+        "四个轮子",
+        "要加油",
+        "堵车",
+        "方向盘"
+      ]
+    },
+    {
+      "en_a": "Milk tea",
+      "en_b": "Juice",
+      "id": "pair-20",
+      "zh_a": "奶茶",
+      "zh_b": "果汁",
+      "clues_a": [
+        "有珍珠",
+        "半糖去冰",
+        "喝多了睡不着",
+        "快乐水"
+      ],
+      "clues_b": [
+        "水果榨的",
+        "维 C",
+        "鲜榨的最好喝",
+        "橙色的"
+      ]
+    },
+    {
+      "en_a": "Basketball",
+      "en_b": "Soccer",
+      "id": "pair-21",
+      "zh_a": "篮球",
+      "zh_b": "足球",
+      "clues_a": [
+        "用手打",
+        "投进筐里",
+        "五个人一队",
+        "三分线"
+      ],
+      "clues_b": [
+        "用脚踢",
+        "草地上跑",
+        "世界杯",
+        "守门员"
+      ]
+    },
+    {
+      "en_a": "Beach",
+      "en_b": "Mountain top",
+      "id": "pair-22",
+      "zh_a": "海边",
+      "zh_b": "山顶",
+      "clues_a": [
+        "沙滩",
+        "听海浪",
+        "晒黑",
+        "捡贝壳"
+      ],
+      "clues_b": [
+        "登高望远",
+        "云海",
+        "风很大",
+        "日出"
+      ]
+    },
+    {
+      "en_a": "Breakfast",
+      "en_b": "Late-night snack",
+      "id": "pair-23",
+      "zh_a": "早餐",
+      "zh_b": "夜宵",
+      "clues_a": [
+        "起床吃",
+        "豆浆油条",
+        "吃完去上班",
+        "一日之计"
+      ],
+      "clues_b": [
+        "半夜吃",
+        "烧烤啤酒",
+        "越晚越香",
+        "吃了会胖"
+      ]
+    },
+    {
+      "en_a": "Cinema",
+      "en_b": "Home",
+      "id": "pair-24",
+      "zh_a": "电影院",
+      "zh_b": "家里",
+      "clues_a": [
+        "大屏幕",
+        "爆米花",
+        "不能说话",
+        "3D 眼镜"
+      ],
+      "clues_b": [
+        "沙发上躺着",
+        "随时暂停",
+        "穿睡衣",
+        "外卖"
+      ]
+    },
+    {
+      "en_a": "Red envelope",
+      "en_b": "Gift",
+      "id": "pair-25",
+      "zh_a": "红包",
+      "zh_b": "礼物",
+      "clues_a": [
+        "过年长辈给",
+        "里面是钱",
+        "群里抢",
+        "图个吉利"
+      ],
+      "clues_b": [
+        "包装纸",
+        "拆开有惊喜",
+        "生日送",
+        "心意"
+      ]
+    },
+    {
+      "en_a": "Glasses",
+      "en_b": "Sunglasses",
+      "id": "pair-26",
+      "zh_a": "眼镜",
+      "zh_b": "墨镜",
+      "clues_a": [
+        "近视戴",
+        "看清楚",
+        "镜片会起雾",
+        "架在鼻梁上"
+      ],
+      "clues_b": [
+        "遮太阳",
+        "明星标配",
+        "耍酷",
+        "开车戴"
+      ]
+    },
+    {
+      "en_a": "Bicycle",
+      "en_b": "E-bike",
+      "id": "pair-27",
+      "zh_a": "自行车",
+      "zh_b": "电动车",
+      "clues_a": [
+        "脚蹬",
+        "锻炼身体",
+        "扫码就能骑",
+        "链条会掉"
+      ],
+      "clues_b": [
+        "充电",
+        "不用蹬",
+        "小电驴",
+        "上牌"
+      ]
+    },
+    {
+      "en_a": "Fountain pen",
+      "en_b": "Pencil",
+      "id": "pair-28",
+      "zh_a": "钢笔",
+      "zh_b": "铅笔",
+      "clues_a": [
+        "吸墨水",
+        "写字好看",
+        "送人的礼物",
+        "练字用"
+      ],
+      "clues_b": [
+        "能擦掉",
+        "考试填涂",
+        "削尖",
+        "HB"
+      ]
+    }
+  ],
+  "version": "v0-2026-11-21"
+}

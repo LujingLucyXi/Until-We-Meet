@@ -382,11 +382,13 @@ function lobbyHtml() {
 }
 
 function finishedHtml() {
+  const ruleKey = { party: 'scoreRuleParty', twl: 'scoreRuleTwl', undercover: 'scoreRuleUnder', roast: 'scoreRuleRoast', nhie: 'scoreRuleNhie', tod: 'scoreRuleTod', bomb: 'scoreRuleBomb' }[view.room.game];
   return `
   <header><button class="lang" data-action="toggle-lang">${lang() === 'zh' ? 'EN' : '中文'}</button></header>
   <h1>${t('finalStandings')}</h1>
   <p>${t('winner')}: ${esc(view.players.slice().sort((a, b) => b.score - a.score)[0]?.nickname || '')}</p>
   ${leaderboard()}
+  ${ruleKey ? `<p class="hint score-rule">📏 ${t(ruleKey)}</p>` : ''}
   ${view.me && view.me.is_host ? `<button class="primary" data-action="play-again">${t('playAgain')}</button>` : ''}
   <button class="ghost" data-action="leave-room">${t('leaveRoom')}</button>
   ${errLine()}`;
@@ -539,7 +541,10 @@ function undercoverHtml() {
       if (st.pair) body += `<p>${t('wordPairWas', { a: lang() === 'zh' ? st.pair.zh_a : st.pair.en_a, b: lang() === 'zh' ? st.pair.zh_b : st.pair.en_b })}</p>`;
       body += `<p>${t('undercoverWas', { name: (view.players.find((p) => p.id === st.undercoverId) || {}).nickname || '?' })}</p>`;
     }
-    body += `<ul>${Object.entries(st.roundDeltas || {}).map(([pid, n]) => { const p = view.players.find((x) => x.id === pid); return `<li>${esc(p?.nickname || '?')} +${n}</li>`; }).join('')}</ul>`;
+    const roundDeltas = Object.entries(st.roundDeltas || {}).filter(([, n]) => n);
+    if (roundDeltas.length) {
+      body += `<h3>${t('roundPoints')}</h3><ul>${roundDeltas.map(([pid, n]) => { const p = view.players.find((x) => x.id === pid); return `<li>${esc(p?.nickname || '?')} +${n}</li>`; }).join('')}</ul>`;
+    }
     body += `<h3>${t('leaderboard')}</h3>${leaderboard()}`;
     body += canRun ? `<button class="primary" data-action="advance">${st.winnerSide ? t('finish') : t('next')}</button>` : `<p>${L('等主持人或法官推进…', 'Waiting for the host or judge…')}</p>`;
   }

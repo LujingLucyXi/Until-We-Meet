@@ -23,11 +23,46 @@ export const BOT_NAMES = ['Momo 🐼', 'Kiki 🐰', 'Dudu 🐶', 'Lulu 🦄', 'B
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const delay = (min, max) => min + Math.random() * (max - min);
 
-const CLUES = [
+export const CLUES = [
   '天天都能见到它', '我小时候就喜欢', '圆圆的', '热乎乎的才好吃', '出门常常用到',
   '要花钱买', '颜色挺好看的', '跟朋友一起才有意思', '我家附近就有', '有点难形容',
   '软软的', '脆脆的', '香香的', '冬天更想吃', '夏天更想吃', '离不开它',
 ];
+// Word-specific clue banks: data/undercover-pairs.json carries clues_a /
+// clues_b per pair (loaded by GamesAPI.init into GamesAPI.pairs). A bot
+// clues from ITS OWN word — civilians sound right, the undercover sounds
+// plausible-but-slightly-off, which is exactly how the game works. The
+// generic CLUES bank survives only as the fallback for words with no bank
+// entry (judge-written custom pairs) and for the blank player, who has no
+// word at all and must bluff.
+
+// Per-bot used clues, keyed by room + bot + word: round 2+ prefers a clue
+// the bot hasn't used yet in this game, and a new game with a new word
+// starts clean. When a bank is exhausted, any clue in it may repeat.
+const usedClues = new Map(); // `${roomId}:${botId}:${word}` -> Set(clue)
+export function resetBotClueMemory() { usedClues.clear(); }
+
+// The bank for one Chinese word, or null when the word has no bank entry
+// (judge-written custom pair). Exported for tests.
+export function clueForWord(word) {
+  const pairs = GamesAPI.pairs || [];
+  for (const p of pairs) {
+    if (p.zh_a === word && Array.isArray(p.clues_a) && p.clues_a.length) return p.clues_a;
+    if (p.zh_b === word && Array.isArray(p.clues_b) && p.clues_b.length) return p.clues_b;
+  }
+  return null;
+}
+
+// Pick a clue for `word`, preferring one not in `used` (a Set the caller
+// keeps per bot per game). Falls back to the generic bank for unknown words.
+export function pickBotClue(word, used = new Set()) {
+  const bank = clueForWord(word) || CLUES;
+  const fresh = bank.filter((c) => !used.has(c));
+  const pool = fresh.length ? fresh : bank;
+  const clue = pick(pool);
+  used.add(clue);
+  return clue;
+}
 const TRUTHS = ['我爬墙第一次就摔了个屁股墩', '我会做一手好红烧肉', '我曾经在机场睡过一夜', '我怕黑，但假装不怕', '我收集过十年的车票', '我滑雪摔断过一根登山杖'];
 const WISHES = ['我想去冰岛看极光', '我想开一家自己的小咖啡馆', '我想学会冲浪', '我想环游世界一年', '我想养一只金毛', '我想住在海边'];
 const LIES = ['我会说五种语言', '我跑过全程马拉松', '我见过外星人', '我是国家级厨师', '我一夜没睡还能爬 V8', '我从来不吃甜食'];
@@ -108,7 +143,19 @@ async function botUndercover(view, bot) {
   const me = bv.players.find((p) => p.id === bot.id);
   if (!me || !me.alive || me.is_judge) return;
   if (st.phase === 'describe' && !st.myClue) {
-    await GamesAPI.submitDescription({ roomId: bv.room.id, playerId: bot.id, text: pick(CLUES) });
+    // Clue from the bot's OWN word (bv.state.myWord): word-specific when the
+    // word has a bank entry, generic fallback for judge-written custom pairs
+    // and for the blank player, who has no word and must bluff.
+    let clue;
+    if (st.myWord) {
+      const key = `${bv.room.id}:${bot.id}:${st.myWord}`;
+      let used = usedClues.get(key);
+      if (!used) { used = new Set(); usedClues.set(key, used); }
+      clue = pickBotClue(st.myWord, used);
+    } else {
+      clue = pick(CLUES);
+    }
+    await GamesAPI.submitDescription({ roomId: bv.room.id, playerId: bot.id, text: clue });
   } else if (st.phase === 'vote' && st.myVote == null) {
     const targets = aliveOthers(bv, bot.id);
     if (targets.length) {
