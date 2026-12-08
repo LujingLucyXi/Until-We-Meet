@@ -4,7 +4,7 @@
 //   createRoom, joinRoom, leaveRoom, addBots, removeBot, startGame,
 //   advanceGame, getRoomState, submitAnswer, submitDescription,
 //   submitJudgeWords, submitJudgeQuestion, submitStatements, submitRoasts,
-//   claimJudge, submitTodChoice, submitBombGuess
+//   claimJudge, setJudgeMode, submitTodChoice, submitBombGuess
 // (peekRoom is a bot-driver-only read, not a player action.)
 //
 // Two backends, one rule engine:
@@ -146,8 +146,10 @@ const Ops = {
     const hostId = uid();
     const room = {
       id: roomId, code, game, status: 'lobby',
-      // Judge mode only exists for Party Mix and Undercover (artifact rule).
-      judge_mode: (game === 'party' || game === 'undercover') ? !!judgeMode : false,
+      // Judge mode at creation only exists for Party Mix. Undercover always
+      // starts without it — the host flips it per game in the lobby
+      // (setJudgeMode), so creating a room never locks the choice in.
+      judge_mode: game === 'party' ? !!judgeMode : false,
       judge_id: null,
       host_player_id: hostId, current_round: 0, state: freshState(game),
       created_at: nowIso(), updated_at: nowIso(),
@@ -204,6 +206,23 @@ const Ops = {
       }
       room.judge_id = playerId;
       for (const p of room.players) p.is_judge = p.id === playerId;
+    }
+    touch(room);
+    return { view: buildView(room, playerId), record: room };
+  },
+
+  // Flip Undercover judge mode in the lobby (host only, per new game).
+  // Turning it off frees any claimed judge, so the room is a plain
+  // word-bank game again.
+  setJudgeMode(store, ctx, { roomId, playerId, judgeMode }) {
+    const room = getRoom(store, roomId);
+    if (room.game !== 'undercover') err('judge mode is only for undercover');
+    requireHost(room, playerId);
+    if (room.status !== 'lobby') err('judge mode can only change before the game starts');
+    room.judge_mode = !!judgeMode;
+    if (!room.judge_mode) {
+      room.judge_id = null;
+      for (const p of room.players) p.is_judge = false;
     }
     touch(room);
     return { view: buildView(room, playerId), record: room };
@@ -886,6 +905,7 @@ class MockBackend {
   async submitStatements(a) { return this._run('submitStatements', a); }
   async submitRoasts(a) { return this._run('submitRoasts', a); }
   async claimJudge(a) { return this._run('claimJudge', a); }
+  async setJudgeMode(a) { return this._run('setJudgeMode', a); }
   async submitTodChoice(a) { return this._run('submitTodChoice', a); }
   async submitBombGuess(a) { return this._run('submitBombGuess', a); }
   // Bot driver only: the raw room record, so bots can vote/guess with the
@@ -1011,6 +1031,7 @@ class SupabaseBackend {
   async submitStatements(a) { return this._run('submitStatements', a, a.roomId); }
   async submitRoasts(a) { return this._run('submitRoasts', a, a.roomId); }
   async claimJudge(a) { return this._run('claimJudge', a, a.roomId); }
+  async setJudgeMode(a) { return this._run('setJudgeMode', a, a.roomId); }
   async submitTodChoice(a) { return this._run('submitTodChoice', a, a.roomId); }
   async submitBombGuess(a) { return this._run('submitBombGuess', a, a.roomId); }
   async peekRoom(roomId) { return this._loadRoom(roomId); }
@@ -1086,6 +1107,7 @@ export const GamesAPI = {
   async submitStatements(a) { this._needInit(); return this.backend.submitStatements(a); },
   async submitRoasts(a) { this._needInit(); return this.backend.submitRoasts(a); },
   async claimJudge(a) { this._needInit(); return this.backend.claimJudge(a); },
+  async setJudgeMode(a) { this._needInit(); return this.backend.setJudgeMode(a); },
   async submitTodChoice(a) { this._needInit(); return this.backend.submitTodChoice(a); },
   async submitBombGuess(a) { this._needInit(); return this.backend.submitBombGuess(a); },
   async peekRoom(roomId) { this._needInit(); return this.backend.peekRoom(roomId); },

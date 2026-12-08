@@ -103,6 +103,8 @@ const actions = {
   'toggle-lang': () => { setLang(getLang() === 'zh' ? 'en' : 'zh'); render(); },
   'pick-game': (el) => { selectedGame = el.dataset.game; judgeMode = false; render(); },
   'toggle-judge': (el) => { judgeMode = el.checked; },
+  // Undercover judge mode, flipped per game in the lobby (host only).
+  'toggle-room-judge': (el) => act(() => GamesAPI.setJudgeMode({ roomId: session.roomId, playerId: session.playerId, judgeMode: el.checked })),
   'create-room': () => act(async () => {
     const name = $('#create-name').value.trim();
     if (!name) throw new Error(t('createFirst'));
@@ -228,7 +230,7 @@ function homeHtml() {
     <label>${t('yourName')}<input id="create-name" maxlength="20" autocomplete="off" placeholder="必填"></label>
     <div class="games">${games.map((g) => `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
       <b>${gameName(g)}</b>${NEW.has(g) ? ` <span class="badge new">${t('newBadge')}</span>` : ''}<span>${t('game' + descKey[g] + 'Desc')}</span></button>`).join('')}</div>
-    ${(selectedGame === 'party' || selectedGame === 'undercover') ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-judge" ${judgeMode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${selectedGame === 'party' ? t('judgeModeParty') : t('judgeModeUnder')}</label>` : ''}
+    ${selectedGame === 'party' ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-judge" ${judgeMode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${t('judgeModeParty')}</label>` : ''}
     <button class="primary" data-action="create-room">${t('createRoom')}</button>
   </section>
   <section class="card"><h2>${t('joinRoom')}</h2>
@@ -259,6 +261,7 @@ function lobbyHtml() {
   <p class="pin" data-action="copy-pin" title="${t('pinCopied')}">${esc(view.room.code)}</p>
   <p class="hint">${t('players')}: ${view.players.length}</p>
   <ul class="players">${view.players.map(playerLine).join('')}</ul>
+  ${view.room.game === 'undercover' && isHost ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-room-judge" ${view.room.judge_mode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${t('judgeModeUnder')}</label>` : ''}
   ${isUcJudgeMode ? `<section class="card judge-card"><h2>⚖️ ${t('judgeMode')}</h2>
     ${view.state.judgeId
     ? `<p>${view.me?.is_judge ? t('youAreJudge') : t('judgeClaimed', { name: view.state.judgeNickname })}</p>
