@@ -22,6 +22,11 @@ let errorMsg = '';
 let autoAdvancedRound = -1;
 let selectedGame = 'undercover';
 let judgeMode = false;
+// Home wizard state: 1 nickname, 2 create/join, 3 game grid (create) or PIN (join).
+// The nickname is collected first so create/join can never run without one.
+let homeStep = 1;
+let homeNickname = '';
+let homeMode = null; // 'create' | 'join', chosen on step 2
 
 function saveSession() { try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {} }
 function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; } }
@@ -105,25 +110,39 @@ const actions = {
   'toggle-judge': (el) => { judgeMode = el.checked; },
   // Undercover judge mode, flipped per game in the lobby (host only).
   'toggle-room-judge': (el) => act(() => GamesAPI.setJudgeMode({ roomId: session.roomId, playerId: session.playerId, judgeMode: el.checked })),
+  // --- home wizard ---------------------------------------------------------
+  // Step 1: nickname is required before anything else. The error renders
+  // right under the input (never at the bottom of a long page).
+  'home-next': () => {
+    const name = $('#nick-input').value.trim();
+    if (!name) {
+      errorMsg = t('createFirst');
+      render();
+      const el = document.querySelector('.error');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    homeNickname = name; errorMsg = ''; homeStep = 2; render();
+  },
+  'home-mode': (el) => { homeMode = el.dataset.mode; errorMsg = ''; homeStep = 3; render(); },
+  'home-back': (el) => { homeStep = Number(el.dataset.to) || 1; errorMsg = ''; render(); },
   'create-room': () => act(async () => {
-    const name = $('#create-name').value.trim();
-    if (!name) throw new Error(t('createFirst'));
-    const { view: v, player } = await GamesAPI.createRoom({ hostName: name, game: selectedGame, judgeMode });
+    if (!homeNickname) throw new Error(t('createFirst'));
+    const { view: v, player } = await GamesAPI.createRoom({ hostName: homeNickname, game: selectedGame, judgeMode });
     session = { roomId: v.room.id, playerId: player.id };
     saveSession(); view = v; resetBotTimers(); startPolling(); render();
   }),
   'join-room': () => act(async () => {
     const pin = $('#join-pin').value.trim().toUpperCase();
-    const name = $('#join-name').value.trim();
     if (!pin) throw new Error(t('pinFirst'));
-    if (!name) throw new Error(t('createFirst'));
-    const { view: v, player } = await GamesAPI.joinRoom({ code: pin, nickname: name });
+    if (!homeNickname) throw new Error(t('createFirst'));
+    const { view: v, player } = await GamesAPI.joinRoom({ code: pin, nickname: homeNickname });
     session = { roomId: v.room.id, playerId: player.id };
     saveSession(); view = v; startPolling(); render();
   }),
   'leave-room': () => act(async () => {
     await GamesAPI.leaveRoom({ roomId: session.roomId, playerId: session.playerId });
-    stopPolling(); clearSession(); view = null; render();
+    stopPolling(); clearSession(); view = null; homeStep = 1; homeMode = null; render();
   }),
   'add-bots-1': () => act(() => GamesAPI.addBots({ roomId: session.roomId, playerId: session.playerId, count: 1 })),
   'add-bots-3': () => act(() => GamesAPI.addBots({ roomId: session.roomId, playerId: session.playerId, count: 3 })),
@@ -257,30 +276,71 @@ function render() {
   startCountdown();
 }
 
-function homeHtml() {
-  const games = ['undercover', 'twl', 'roast', 'nhie', 'tod', 'bomb', 'party'];
-  const NEW = new Set(['undercover', 'roast', 'nhie', 'tod', 'bomb']);
-  const descKey = { party: 'Party', twl: 'Twl', undercover: 'Under', roast: 'Roast', nhie: 'Nhie', tod: 'Tod', bomb: 'Bomb' };
+function homeHeader() {
   return `
   <header><button class="lang" data-action="toggle-lang">${lang() === 'zh' ? 'EN' : '中文'}</button></header>
   <h1>🎉 Glomere Games</h1>
   <p class="tagline">${t('tagline')}</p>
   <p class="sub">${t('sub')}</p>
   ${modeBadge()}
-  <section class="card"><h2>${t('createRoom')}</h2>
-    <label>${t('yourName')}<input id="create-name" maxlength="20" autocomplete="off" placeholder="必填"></label>
-    <div class="games">${games.map((g) => `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
-      <b>${gameName(g)}</b>${NEW.has(g) ? ` <span class="badge new">${t('newBadge')}</span>` : ''}<span>${t('game' + descKey[g] + 'Desc')}</span></button>`).join('')}</div>
-    ${selectedGame === 'party' ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-judge" ${judgeMode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${t('judgeModeParty')}</label>` : ''}
-    <button class="primary" data-action="create-room">${t('createRoom')}</button>
-  </section>
+  <p class="mode">${t('stepOf', { n: homeStep, t: 3 })}</p>`;
+}
+
+function homeHtml() {
+  const games = ['undercover', 'twl', 'roast', 'nhie', 'tod', 'bomb', 'party'];
+  const NEW = new Set(['undercover', 'roast', 'nhie', 'tod', 'bomb']);
+  const descKey = { party: 'Party', twl: 'Twl', undercover: 'Under', roast: 'Roast', nhie: 'Nhie', tod: 'Tod', bomb: 'Bomb' };
+  const gameGrid = `<div class="games">${games.map((g) => `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
+      <b>${gameName(g)}</b>${NEW.has(g) ? ` <span class="badge new">${t('newBadge')}</span>` : ''}<span>${t('game' + descKey[g] + 'Desc')}</span></button>`).join('')}</div>`;
+  let step = '';
+  if (homeStep === 1) {
+    // Step 1 — nickname, required. Error shows right under the input.
+    step = `
+  <section class="card"><h2>${t('nickTitle')}</h2>
+    <p class="hint">${t('nickHint')}</p>
+    <label>${t('yourName')}<input id="nick-input" maxlength="20" autocomplete="off" placeholder="必填" value="${esc(homeNickname)}"></label>
+    ${errLine()}
+    <button class="primary" data-action="home-next">${t('nextStep')}</button>
+  </section>`;
+  } else if (homeStep === 2) {
+    // Step 2 — create or join. Back keeps the nickname.
+    step = `
+  <section class="card"><h2>${t('createOrJoin')}</h2>
+    <p class="hint">${t('playingAs', { name: homeNickname })}</p>
+    <div class="opts">
+      <button class="primary" data-action="home-mode" data-mode="create">🎉 ${t('createRoom')}</button>
+      <button class="primary" data-action="home-mode" data-mode="join">🔑 ${t('joinRoom')}</button>
+    </div>
+    <button class="ghost" data-action="home-back" data-to="1">${t('back')}</button>
+  </section>`;
+  } else if (homeMode === 'join') {
+    // Step 3b — join with PIN. Nickname comes from step 1; no second name field.
+    step = `
   <section class="card"><h2>${t('joinRoom')}</h2>
+    <p class="hint">${t('playingAs', { name: homeNickname })}</p>
     <label>${t('roomPin')}<input id="join-pin" maxlength="4" autocomplete="off" placeholder="ABCD"></label>
-    <label>${t('yourName')}<input id="join-name" maxlength="20" autocomplete="off" placeholder="必填"></label>
+    ${errLine()}
     <button class="primary" data-action="join-room">${t('joinRoom')}</button>
-  </section>
-  <p class="pass">${t('glomerePass')}</p>
-  ${errLine()}`;
+    <button class="ghost" data-action="home-back" data-to="2">${t('back')}</button>
+  </section>`;
+  } else {
+    // Step 3a — create: pick a game, then create. Party Mix keeps its
+    // creation-time judge checkbox; Undercover has none (judge is picked
+    // in the lobby now).
+    step = `
+  <section class="card"><h2>${t('createRoom')}</h2>
+    <p class="hint">${t('playingAs', { name: homeNickname })}</p>
+    ${gameGrid}
+    ${selectedGame === 'party' ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-judge" ${judgeMode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${t('judgeModeParty')}</label>` : ''}
+    ${errLine()}
+    <button class="primary" data-action="create-room">${t('createRoom')}</button>
+    <button class="ghost" data-action="home-back" data-to="2">${t('back')}</button>
+  </section>`;
+  }
+  return `
+  ${homeHeader()}
+  ${step}
+  <p class="pass">${t('glomerePass')}</p>`;
 }
 
 function lobbyHtml() {
