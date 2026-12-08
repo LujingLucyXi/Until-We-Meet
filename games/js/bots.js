@@ -54,11 +54,25 @@ export function clueForWord(word) {
 }
 
 // Pick a clue for `word`, preferring one not in `used` (a Set the caller
-// keeps per bot per game). Falls back to the generic bank for unknown words.
+// keeps per bot per game). Falls back to the generic bank for unknown words
+// (judge-written custom pairs); the fallback is filtered so no clue contains
+// any character of the word — a description must never leak a character of
+// the answer. If every generic clue is excluded, any generic clue is used
+// rather than failing.
 export function pickBotClue(word, used = new Set()) {
-  const bank = clueForWord(word) || CLUES;
-  const fresh = bank.filter((c) => !used.has(c));
-  const pool = fresh.length ? fresh : bank;
+  const bank = clueForWord(word);
+  if (bank) {
+    const fresh = bank.filter((c) => !used.has(c));
+    const pool = fresh.length ? fresh : bank;
+    const clue = pick(pool);
+    used.add(clue);
+    return clue;
+  }
+  const chars = new Set([...(word || '')]);
+  const safe = CLUES.filter((c) => ![...c].some((ch) => chars.has(ch)));
+  const pool0 = safe.length ? safe : CLUES;
+  const fresh = pool0.filter((c) => !used.has(c));
+  const pool = fresh.length ? fresh : pool0;
   const clue = pick(pool);
   used.add(clue);
   return clue;
