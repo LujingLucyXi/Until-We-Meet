@@ -68,18 +68,21 @@ export function clueForWord(word) {
 }
 
 // Pick a clue for `word`, preferring one not in `used` (a Set the caller
-// keeps per bot per game). When the word has a bank entry, its real clues
-// are used whatever the bot's role. Otherwise the fallback depends on the
-// role: the undercover bot draws from the vague UNDERCOVER_CLUES bank, so
-// it sounds noncommittal instead of naming something unrelated; everyone
-// else draws from the generic CLUES bank. Either fallback is filtered so
-// no clue contains any character of the word — a description must never
-// leak a character of the answer. If every fallback line is excluded, any
-// line from that fallback is used rather than failing.
-export function pickBotClue(word, used = new Set(), isUndercover = false) {
+// keeps per bot per game) and not in `taken` (clues already submitted this
+// round by any player — no two players may give the same answer in one
+// round). When the word has a bank entry, its real clues are used whatever
+// the bot's role. Otherwise the fallback depends on the role: the undercover
+// bot draws from the vague UNDERCOVER_CLUES bank, so it sounds noncommittal
+// instead of naming something unrelated; everyone else draws from the
+// generic CLUES bank. Either fallback is filtered so no clue contains any
+// character of the word — a description must never leak a character of the
+// answer. If every line is excluded (bank exhausted for this round, or every
+// fallback line filtered), any line from that pool is used rather than
+// failing — a repeat is the last resort, not the default.
+export function pickBotClue(word, used = new Set(), isUndercover = false, taken = new Set()) {
   const bank = clueForWord(word);
   if (bank) {
-    const fresh = bank.filter((c) => !used.has(c));
+    const fresh = bank.filter((c) => !used.has(c) && !taken.has(c));
     const pool = fresh.length ? fresh : bank;
     const clue = pick(pool);
     used.add(clue);
@@ -89,7 +92,7 @@ export function pickBotClue(word, used = new Set(), isUndercover = false) {
   const chars = new Set([...(word || '')]);
   const safe = fallback.filter((c) => ![...c].some((ch) => chars.has(ch)));
   const pool0 = safe.length ? safe : fallback;
-  const fresh = pool0.filter((c) => !used.has(c));
+  const fresh = pool0.filter((c) => !used.has(c) && !taken.has(c));
   const pool = fresh.length ? fresh : pool0;
   const clue = pick(pool);
   used.add(clue);
@@ -182,14 +185,19 @@ async function botUndercover(view, bot) {
     // no word and must bluff, also keeps the generic bank. me.is_undercover
     // is the bot's OWN role only (buildView exposes it on the requesting
     // player's own record) — no pair or other player's role is used here.
+    // No duplicate answers in a round: the pick also excludes clues already
+    // submitted this round by any player (bv.state.clues), on top of the
+    // bot's own used set.
+    const taken = new Set((st.clues || []).map((c) => (c.text || '').trim()));
     let clue;
     if (st.myWord) {
       const key = `${bv.room.id}:${bot.id}:${st.myWord}`;
       let used = usedClues.get(key);
       if (!used) { used = new Set(); usedClues.set(key, used); }
-      clue = pickBotClue(st.myWord, used, !!me.is_undercover);
+      clue = pickBotClue(st.myWord, used, !!me.is_undercover, taken);
     } else {
-      clue = pick(CLUES);
+      const pool = CLUES.filter((c) => !taken.has(c));
+      clue = pick(pool.length ? pool : CLUES);
     }
     await GamesAPI.submitDescription({ roomId: bv.room.id, playerId: bot.id, text: clue });
   } else if (st.phase === 'vote' && st.myVote == null) {

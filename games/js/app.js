@@ -571,16 +571,24 @@ function undercoverHtml() {
     else body += `<div class="opts">${aliveWordPlayers().map((p) => `<button data-action="answer" data-choice-type="id" data-choice="${p.id}">${esc(p.nickname)}</button>`).join('')}</div>`;
     body += `<p>${t('votesIn', { a: st.votesCount, t: st.votesTotal })}</p>`;
     body += canRun ? `<button class="primary" data-action="advance">${t('reveal')}</button>` : '';
-  } else if (st.phase === 'reveal' && st.lastEliminated) {
-    const elim = view.players.find((p) => p.id === st.lastEliminated.id);
-    const role = st.lastEliminated.role;
-    body += `<h2>${t('eliminated', { name: elim?.nickname || '?' })}</h2>`;
-    body += `<p>${role === 'undercover' ? t('wasUndercover') : role === 'blank' ? t('wasBlank') : t('wasCivilian')}</p>`;
-    if (role !== 'undercover' && st.lastEliminated.word) body += `<p>${t('elimWord', { name: elim?.nickname || '?' })}: ${esc(lang() === 'zh' ? st.lastEliminated.word : (st.lastEliminated.wordEn || st.lastEliminated.word))}</p>`;
-    if (st.winnerSide === 'undercover') body += `<p>${t('undercoverWins')}</p>`;
-    if (st.winnerSide) {
-      if (st.pair) body += `<p>${t('wordPairWas', { a: lang() === 'zh' ? st.pair.zh_a : st.pair.en_a, b: lang() === 'zh' ? st.pair.zh_b : st.pair.en_b })}</p>`;
-      body += `<p>${t('undercoverWas', { name: (view.players.find((p) => p.id === st.undercoverId) || {}).nickname || '?' })}</p>`;
+  } else if (st.phase === 'reveal' && (st.lastEliminated || st.voteDetail)) {
+    if (st.lastEliminated) {
+      const elim = view.players.find((p) => p.id === st.lastEliminated.id);
+      const role = st.lastEliminated.role;
+      body += `<h2>${t('eliminated', { name: elim?.nickname || '?' })}</h2>`;
+      body += `<p>${role === 'undercover' ? t('wasUndercover') : role === 'blank' ? t('wasBlank') : t('wasCivilian')}</p>`;
+      if (role !== 'undercover' && st.lastEliminated.word) body += `<p>${t('elimWord', { name: elim?.nickname || '?' })}: ${esc(lang() === 'zh' ? st.lastEliminated.word : (st.lastEliminated.wordEn || st.lastEliminated.word))}</p>`;
+      if (st.winnerSide === 'undercover') body += `<p>${t('undercoverWins')}</p>`;
+      if (st.winnerSide) {
+        if (st.pair) body += `<p>${t('wordPairWas', { a: lang() === 'zh' ? st.pair.zh_a : st.pair.en_a, b: lang() === 'zh' ? st.pair.zh_b : st.pair.en_b })}</p>`;
+        body += `<p>${t('undercoverWas', { name: (view.players.find((p) => p.id === st.undercoverId) || {}).nickname || '?' })}</p>`;
+      }
+    } else if (st.voteDetail) {
+      // No elimination (tie, or no votes at all): announce the result
+      // instead of silently moving on.
+      body += `<h2>${t(st.voteDetail.tied ? 'tieVote' : 'noElimination')}</h2>`;
+      const counts = st.voteDetail.counts || {};
+      body += `<ul>${Object.entries(counts).map(([pid, n]) => { const p = view.players.find((x) => x.id === pid); return `<li>${esc(t('voteCount', { name: p?.nickname || '?', n }))}</li>`; }).join('') || '<li>—</li>'}</ul>`;
     }
     const roundDeltas = Object.entries(st.roundDeltas || {}).filter(([, n]) => n);
     if (roundDeltas.length) {

@@ -423,9 +423,14 @@ const Ops = {
         const { eliminatedId, counts, tied } = tallyVotes(st.votes, alive);
         st.voteDetail = { counts, tied };
         if (tied || !eliminatedId) {
-          // No elimination: back to describing, next round.
-          st.phase = 'describe'; st.roundNo += 1; st.clues = {}; st.votes = {};
-          st.lastEliminated = null;
+          // No elimination: show the vote result first (reveal phase with
+          // the tie/no-outcome wording), and only move to the next describe
+          // round when the host/judge taps on — never auto-advance past a
+          // vote. voteDetail (counts, tied) is already set above; roundNo
+          // and the clue/vote maps are cleared by the reveal -> describe
+          // step below. Clear any stale round deltas so the tie reveal
+          // shows no points.
+          st.phase = 'reveal'; st.lastEliminated = null; st.roundDeltas = null;
         } else {
           const elim = room.players.find((p) => p.id === eliminatedId);
           elim.alive = false;
@@ -552,8 +557,11 @@ const Ops = {
     if (st.phase !== 'describe') err('not describing right now');
     if (!me.alive || isJudgePlayer(room, playerId)) err('you do not describe this round');
     if (!text || !text.trim()) err('write a clue');
-    st.clues[playerId] = text.trim();
-    addSubmission(room, playerId, st.roundNo, 'clue', { text: text.trim() });
+    const clue = text.trim();
+    // No duplicate answers in a round: dedup on trimmed exact text.
+    if (Object.values(st.clues || {}).some((t) => t === clue)) err('这轮已经有人说过这句话了，换一个说法');
+    st.clues[playerId] = clue;
+    addSubmission(room, playerId, st.roundNo, 'clue', { text: clue });
     touch(room);
     return { view: buildView(room, playerId), record: room };
   },
