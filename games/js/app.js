@@ -206,9 +206,30 @@ function modeBadge() {
   return `<p class="mode">${GamesAPI.mode === 'supabase' ? t('liveMode') : t('mockMode')}</p>`;
 }
 
+// --- IME composition guard ---------------------------------------------------
+// During pinyin/IME input the browser holds an open composition session
+// (compositionstart → latin letters → pick characters → compositionend). A
+// poll-driven re-render that destroys the input mid-composition cancels the
+// IME session and freezes the keyboard on iOS, so render() must not touch
+// the DOM while a composition is in progress. The fetched state is already
+// stored in `view` by poll(), so the next poll after the composition ends
+// renders the fresh state. Listeners live on document (stable across
+// re-renders). Guards against a stuck flag: blur clears it, and any flag
+// older than 30s (compositions never last that long) is treated as stale.
+let composingSince = 0; // 0 = not composing; otherwise Date.now() of compositionstart
+document.addEventListener('compositionstart', () => { composingSince = Date.now(); }, true);
+document.addEventListener('compositionend', () => { composingSince = 0; }, true);
+document.addEventListener('focusout', () => { composingSince = 0; }, true);
+function isComposing() {
+  if (!composingSince) return false;
+  if (Date.now() - composingSince > 30000) { composingSince = 0; return false; }
+  return true;
+}
+
 function render() {
   const root = $('#screen');
   if (!root) return;
+  if (isComposing()) return; // never destroy the DOM mid-composition
   // Preserve in-room typing: poll-driven re-renders replace #screen wholesale,
   // which would destroy a focused input and wipe what the user typed.
   const active = document.activeElement;
