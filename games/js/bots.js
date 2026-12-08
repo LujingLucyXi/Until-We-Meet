@@ -28,13 +28,27 @@ export const CLUES = [
   '要花钱买', '颜色挺好看的', '跟朋友一起才有意思', '我家附近就有', '有点难形容',
   '软软的', '脆脆的', '香香的', '冬天更想吃', '夏天更想吃', '离不开它',
 ];
+// Dedicated fallback for the UNDERCOVER bot only, used when its word has no
+// bank entry (judge-written custom pair). Every line is vague and
+// word-neutral by design: no shape, function, place, food, or other
+// committal detail — the undercover should sound like it is hedging, never
+// like it is describing a different thing.
+export const UNDERCOVER_CLUES = [
+  '挺常见的', '见过几次', '大家都知道', '平时能碰到',
+  '不好一句话说清', '说起来挺熟悉的', '生活中常出现', '不算少见',
+  '印象里有这个', '说不上来哪里特别', '好像哪里都见过', '挺眼熟的',
+  '大家应该都见过', '一时想不起细节',
+];
 // Word-specific clue banks: data/undercover-pairs.json carries clues_a /
 // clues_b per pair (loaded by GamesAPI.init into GamesAPI.pairs). A bot
 // clues from ITS OWN word — civilians sound right, the undercover sounds
-// plausible-but-slightly-off, which is exactly how the game works. The
-// generic CLUES bank survives only as the fallback for words with no bank
-// entry (judge-written custom pairs) and for the blank player, who has no
-// word at all and must bluff.
+// plausible-but-slightly-off, which is exactly how the game works. When a
+// word has no bank entry (judge-written custom pair), civilians and the
+// blank player fall back to the generic CLUES bank, while the undercover
+// falls back to UNDERCOVER_CLUES: deliberately vague, neutral lines that
+// could describe almost anything, so the undercover bot sounds
+// noncommittal instead of blurting an unrelated specific (e.g. a food line
+// for a balloon).
 
 // Per-bot used clues, keyed by room + bot + word: round 2+ prefers a clue
 // the bot hasn't used yet in this game, and a new game with a new word
@@ -54,12 +68,15 @@ export function clueForWord(word) {
 }
 
 // Pick a clue for `word`, preferring one not in `used` (a Set the caller
-// keeps per bot per game). Falls back to the generic bank for unknown words
-// (judge-written custom pairs); the fallback is filtered so no clue contains
-// any character of the word — a description must never leak a character of
-// the answer. If every generic clue is excluded, any generic clue is used
-// rather than failing.
-export function pickBotClue(word, used = new Set()) {
+// keeps per bot per game). When the word has a bank entry, its real clues
+// are used whatever the bot's role. Otherwise the fallback depends on the
+// role: the undercover bot draws from the vague UNDERCOVER_CLUES bank, so
+// it sounds noncommittal instead of naming something unrelated; everyone
+// else draws from the generic CLUES bank. Either fallback is filtered so
+// no clue contains any character of the word — a description must never
+// leak a character of the answer. If every fallback line is excluded, any
+// line from that fallback is used rather than failing.
+export function pickBotClue(word, used = new Set(), isUndercover = false) {
   const bank = clueForWord(word);
   if (bank) {
     const fresh = bank.filter((c) => !used.has(c));
@@ -68,9 +85,10 @@ export function pickBotClue(word, used = new Set()) {
     used.add(clue);
     return clue;
   }
+  const fallback = isUndercover ? UNDERCOVER_CLUES : CLUES;
   const chars = new Set([...(word || '')]);
-  const safe = CLUES.filter((c) => ![...c].some((ch) => chars.has(ch)));
-  const pool0 = safe.length ? safe : CLUES;
+  const safe = fallback.filter((c) => ![...c].some((ch) => chars.has(ch)));
+  const pool0 = safe.length ? safe : fallback;
   const fresh = pool0.filter((c) => !used.has(c));
   const pool = fresh.length ? fresh : pool0;
   const clue = pick(pool);
@@ -158,14 +176,18 @@ async function botUndercover(view, bot) {
   if (!me || !me.alive || me.is_judge) return;
   if (st.phase === 'describe' && !st.myClue) {
     // Clue from the bot's OWN word (bv.state.myWord): word-specific when the
-    // word has a bank entry, generic fallback for judge-written custom pairs
-    // and for the blank player, who has no word and must bluff.
+    // word has a bank entry. For a judge-written custom pair with no bank
+    // entry, the undercover bot draws from the vague UNDERCOVER_CLUES bank,
+    // while civilians keep the generic fallback; the blank player, who has
+    // no word and must bluff, also keeps the generic bank. me.is_undercover
+    // is the bot's OWN role only (buildView exposes it on the requesting
+    // player's own record) — no pair or other player's role is used here.
     let clue;
     if (st.myWord) {
       const key = `${bv.room.id}:${bot.id}:${st.myWord}`;
       let used = usedClues.get(key);
       if (!used) { used = new Set(); usedClues.set(key, used); }
-      clue = pickBotClue(st.myWord, used);
+      clue = pickBotClue(st.myWord, used, !!me.is_undercover);
     } else {
       clue = pick(CLUES);
     }
