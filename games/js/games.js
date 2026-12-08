@@ -8,8 +8,8 @@
 //    Most Likely To: +100 for voting for the most-voted player; that player
 //    gets a +200 crown bonus. Trivia: +100 correct, +50 if answered within 10s.
 //    Judge mode: the round's judge earns +100 when the round reaches reveal.
-//  Truth/Wish/Lie — correct author (+200) + correct lie (+100) = +300 max;
-//    the author earns +50 for every guesser they fool.
+//  Truth/Wish/Lie — +300 only when author AND lie are both correct
+//    (no partial credit); the author earns +50 for every guesser they fool.
 //  Undercover — +100 for voting the undercover; +200 to surviving civilians
 //    when the undercover is caught; +300 to a winning undercover.
 //    Judge mode: the judge earns +100 for setting the pair.
