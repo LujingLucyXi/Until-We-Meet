@@ -209,10 +209,30 @@ function modeBadge() {
 function render() {
   const root = $('#screen');
   if (!root) return;
-  if (!view) { root.innerHTML = homeHtml(); return; }
-  if (view.room.status === 'lobby') { root.innerHTML = lobbyHtml(); return; }
-  if (view.room.status === 'finished') { root.innerHTML = finishedHtml(); return; }
+  // Preserve in-room typing: poll-driven re-renders replace #screen wholesale,
+  // which would destroy a focused input and wipe what the user typed.
+  const active = document.activeElement;
+  const focus = active && root.contains(active) && active.id && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)
+    ? { id: active.id, tag: active.tagName, value: active.value, selStart: null, selEnd: null }
+    : null;
+  if (focus) {
+    try { focus.selStart = active.selectionStart; focus.selEnd = active.selectionEnd; } catch (_) {}
+  }
+  const restoreFocus = () => {
+    if (!focus) return;
+    const el = document.getElementById(focus.id);
+    if (!el || el.tagName !== focus.tag) return;
+    if ('value' in el) el.value = focus.value;
+    el.focus({ preventScroll: true });
+    if (focus.selStart !== null && focus.selEnd !== null) {
+      try { el.setSelectionRange(focus.selStart, focus.selEnd); } catch (_) {}
+    }
+  };
+  if (!view) { root.innerHTML = homeHtml(); restoreFocus(); return; }
+  if (view.room.status === 'lobby') { root.innerHTML = lobbyHtml(); restoreFocus(); return; }
+  if (view.room.status === 'finished') { root.innerHTML = finishedHtml(); restoreFocus(); return; }
   root.innerHTML = { party: partyHtml, twl: twlHtml, undercover: undercoverHtml, roast: roastHtml, nhie: nhieHtml, tod: todHtml, bomb: bombHtml }[view.room.game]();
+  restoreFocus();
   startCountdown();
 }
 
