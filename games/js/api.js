@@ -789,10 +789,14 @@ function buildView(room, meId) {
         view.state.iAmUndercover = mine.is_undercover; view.state.iAmBlank = mine.has_blank;
       }
     }
-    const showPair = room.status === 'finished' || isJudge;
+    // Once the game is decided (winnerSide set, still on the reveal screen
+    // with status 'playing', or finished), everyone may see the pair and
+    // who the undercover was. Before that, only the judge sees the pair.
+    const decided = !!(st.winnerSide || room.status === 'finished');
+    const showPair = decided || isJudge;
     if (showPair && st.pair) view.state.pair = st.pair;
     if (isJudge && st.judgeView) view.state.judgeView = st.judgeView;
-    if (room.status === 'finished') {
+    if (decided) {
       const u = room.players.find((p) => p.is_undercover);
       view.state.undercoverId = u ? u.id : null;
     }
@@ -933,6 +937,12 @@ class SupabaseBackend {
     this.ctx = ctx;
     this.url = url.replace(/\/$/, '');
     this.key = key;
+    // Serial queue for mutating ops (see _run): without it, two _run calls
+    // in flight load the same room state and the later persist silently
+    // overwrites the earlier one's changes (last-write-wins on rooms.state).
+    // In a live game that drops votes: the host's vote can vanish and the
+    // count sticks at 3/4 until someone votes again.
+    this._queue = Promise.resolve();
   }
   // Does the live project have rooms.judge_id yet (migration 002)? Probe
   // once at init so writes omit the column on projects where it has not
@@ -948,14 +958,23 @@ class SupabaseBackend {
     return this.hasJudgeId;
   }
   async _sb(path, method = 'GET', body = null, extra = {}) {
-    const res = await fetch(`${this.url}/rest/v1/${path}`, {
-      method,
-      headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', Prefer: 'return=representation', ...extra },
-      body: body ? JSON.stringify(body) : null,
-    });
-    if (!res.ok) err(`Supabase ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    const text = await res.text();
-    return text ? JSON.parse(text) : null;
+    // A hung request must not stall the _run queue forever: abort after 20s
+    // so the op rejects and the next tick retries (bots) or the user retries.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const res = await fetch(`${this.url}/rest/v1/${path}`, {
+        method,
+        headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', Prefer: 'return=representation', ...extra },
+        body: body ? JSON.stringify(body) : null,
+        signal: ctrl.signal,
+      });
+      if (!res.ok) err(`Supabase ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    } finally {
+      clearTimeout(timer);
+    }
   }
   _toRecord(roomRow, players, submissions) {
     return { ...roomRow, state: roomRow.state || freshState(roomRow.game), players: players || [], submissions: submissions || [] };
@@ -969,7 +988,7 @@ class SupabaseBackend {
     if (!rooms || !rooms.length) err('room not found');
     return this._toRecord(rooms[0], players, submissions);
   }
-  async _persist(record, beforeSubmissionIds) {
+  async _persist(record, beforeSubmissionIds, beforePlayerIds) {
     const { players, submissions, ...roomRow } = record;
     const roomPatch = {
       code: roomRow.code, game: roomRow.game, status: roomRow.status,
@@ -986,20 +1005,41 @@ class SupabaseBackend {
       const { room_id, word_en: _wordEn, ...row } = p;
       await this._sb('players?on_conflict=id', 'POST', { ...row, room_id }, { Prefer: 'resolution=merge-duplicates,return=representation' });
     }
+    // Players removed by this op (removeBot, leaveRoom) must have their rows
+    // deleted, or the next _loadRoom re-reads them and they come back.
+    if (beforePlayerIds) {
+      const current = new Set(players.map((p) => p.id));
+      for (const id of beforePlayerIds) {
+        if (!current.has(id)) await this._sb(`players?id=eq.${id}`, 'DELETE');
+      }
+    }
     for (const s of submissions) {
       if (beforeSubmissionIds && beforeSubmissionIds.has(s.id)) continue;
       await this._sb('submissions', 'POST', { id: s.id, room_id: s.room_id, player_id: s.player_id, round_no: s.round_no, kind: s.kind, payload: s.payload });
     }
   }
+  // Mutating ops run one at a time per backend instance: load -> op ->
+  // persist must be atomic with respect to other ops from this tab (host
+  // actions + the bot driver), or a later persist overwrites an earlier
+  // op's changes. Reads (getRoomState / peekRoom) stay unqueued.
   async _run(op, args, roomId) {
-    const record = await this._loadRoom(roomId);
-    const before = new Set(record.submissions.map((s) => s.id));
-    const store = { rooms: { [roomId]: record } };
-    const out = Ops[op](store, this.ctx, args);
-    const next = store.rooms[roomId];
-    if (next) await this._persist(next, before);
-    else await this._sb(`rooms?id=eq.${roomId}`, 'DELETE');
-    return out;
+    const run = async () => {
+      const record = await this._loadRoom(roomId);
+      const before = new Set(record.submissions.map((s) => s.id));
+      const beforePlayerIds = new Set(record.players.map((p) => p.id));
+      const store = { rooms: { [roomId]: record } };
+      const out = Ops[op](store, this.ctx, args);
+      const next = store.rooms[roomId];
+      if (next) await this._persist(next, before, beforePlayerIds);
+      else await this._sb(`rooms?id=eq.${roomId}`, 'DELETE');
+      return out;
+    };
+    // Run even if the previous op rejected; keep the chain resolved so one
+    // failure never poisons the queue. The caller still sees this op's own
+    // result or rejection.
+    const p = this._queue.then(run, run);
+    this._queue = p.catch(() => {});
+    return p;
   }
   async createRoom({ hostName, game, judgeMode }) {
     const store = { rooms: {} };

@@ -382,12 +382,15 @@ function lobbyHtml() {
 }
 
 function finishedHtml() {
+  const st = view.state;
   const ruleKey = { party: 'scoreRuleParty', twl: 'scoreRuleTwl', undercover: 'scoreRuleUnder', roast: 'scoreRuleRoast', nhie: 'scoreRuleNhie', tod: 'scoreRuleTod', bomb: 'scoreRuleBomb' }[view.room.game];
   return `
   <header><button class="lang" data-action="toggle-lang">${lang() === 'zh' ? 'EN' : '中文'}</button></header>
   <h1>${t('finalStandings')}</h1>
   <p>${t('winner')}: ${esc(view.players.slice().sort((a, b) => b.score - a.score)[0]?.nickname || '')}</p>
   ${leaderboard()}
+  ${view.room.game === 'undercover' && st.pair ? `<p>${t('wordPairWas', { a: lang() === 'zh' ? st.pair.zh_a : st.pair.en_a, b: lang() === 'zh' ? st.pair.zh_b : st.pair.en_b })}</p>` : ''}
+  ${view.room.game === 'undercover' && st.undercoverId ? `<p>${t('undercoverWas', { name: (view.players.find((p) => p.id === st.undercoverId) || {}).nickname || '?' })}</p>` : ''}
   ${ruleKey ? `<p class="hint score-rule">📏 ${t(ruleKey)}</p>` : ''}
   ${view.me && view.me.is_host ? `<button class="primary" data-action="play-again">${t('playAgain')}</button>` : ''}
   <button class="ghost" data-action="leave-room">${t('leaveRoom')}</button>
