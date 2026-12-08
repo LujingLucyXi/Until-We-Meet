@@ -255,13 +255,21 @@ function render() {
   // tapping the second one). Snapshot every input/textarea/select value
   // before replacing innerHTML, keyed by id — roast textareas carry no id,
   // so they are keyed by their data-roast-target instead — then restore
-  // them after the new HTML is in place. Checkboxes/radios have neither
-  // key and their state comes from app state, so they are untouched.
+  // them after the new HTML is in place. Radios carry no id either, and
+  // their checked state is transient DOM state (read at submit via
+  // :checked), so a re-render wipes a pick on the Truth/Wish/Lie and Roast
+  // guessing screens: snapshot the checked radio per group, keyed by
+  // name+value. (Checkboxes are different: their checked state is
+  // re-rendered from app state, so they need no snapshot.)
   const fieldKey = (el) => el.id || (el.dataset && el.dataset.roastTarget ? `roast:${el.dataset.roastTarget}` : null);
   const values = {};
   root.querySelectorAll('input, textarea, select').forEach((el) => {
     const key = fieldKey(el);
     if (key && 'value' in el) values[key] = el.value;
+  });
+  const checkedRadios = {};
+  root.querySelectorAll('input[type="radio"]:checked').forEach((el) => {
+    checkedRadios[el.name] = el.value;
   });
   const restoreValues = () => {
     for (const [key, value] of Object.entries(values)) {
@@ -269,6 +277,12 @@ function render() {
         ? root.querySelector(`[data-roast-target="${key.slice(6)}"]`)
         : document.getElementById(key);
       if (el && 'value' in el) el.value = value;
+    }
+  };
+  const restoreRadios = () => {
+    for (const [name, value] of Object.entries(checkedRadios)) {
+      const el = root.querySelector(`input[type="radio"][name="${CSS.escape(name)}"][value="${CSS.escape(value)}"]`);
+      if (el) el.checked = true;
     }
   };
   // Preserve in-room typing: poll-driven re-renders replace #screen wholesale,
@@ -290,11 +304,12 @@ function render() {
       try { el.setSelectionRange(focus.selStart, focus.selEnd); } catch (_) {}
     }
   };
-  if (!view) { root.innerHTML = homeHtml(); restoreValues(); restoreFocus(); return; }
-  if (view.room.status === 'lobby') { root.innerHTML = lobbyHtml(); restoreValues(); restoreFocus(); return; }
-  if (view.room.status === 'finished') { root.innerHTML = finishedHtml(); restoreValues(); restoreFocus(); return; }
+  if (!view) { root.innerHTML = homeHtml(); restoreValues(); restoreRadios(); restoreFocus(); return; }
+  if (view.room.status === 'lobby') { root.innerHTML = lobbyHtml(); restoreValues(); restoreRadios(); restoreFocus(); return; }
+  if (view.room.status === 'finished') { root.innerHTML = finishedHtml(); restoreValues(); restoreRadios(); restoreFocus(); return; }
   root.innerHTML = { party: partyHtml, twl: twlHtml, undercover: undercoverHtml, roast: roastHtml, nhie: nhieHtml, tod: todHtml, bomb: bombHtml }[view.room.game]();
   restoreValues();
+  restoreRadios();
   restoreFocus();
   startCountdown();
 }
