@@ -68,25 +68,33 @@ export function clueForWord(word) {
 }
 
 // Pick a clue for `word`, preferring one not in `used` (a Set the caller
-// keeps per bot per game) and not in `taken` (clues already submitted this
-// round by any player — no two players may give the same answer in one
-// round). When the word has a bank entry, its real clues are used whatever
-// the bot's role. Otherwise the fallback depends on the role: the undercover
-// bot draws from the vague UNDERCOVER_CLUES bank, so it sounds noncommittal
-// instead of naming something unrelated; everyone else draws from the
-// generic CLUES bank. Either fallback is filtered so no clue contains any
-// character of the word — a description must never leak a character of the
-// answer. If every line is excluded (bank exhausted for this round, or every
-// fallback line filtered), any line from that pool is used rather than
-// failing — a repeat is the last resort, not the default.
+// keeps per bot per game) and not in `taken` (clues already submitted earlier
+// in this game by any player — no answer may repeat anywhere in the game,
+// not just within one round). When the word has a bank entry, its real clues
+// are used whatever the bot's role. Otherwise the fallback depends on the
+// role: the undercover bot draws from the vague UNDERCOVER_CLUES bank, so it
+// sounds noncommittal instead of naming something unrelated; everyone else
+// draws from the generic CLUES bank. Either fallback is filtered so no clue
+// contains any character of the word — a description must never leak a
+// character of the answer.
+// Bank exhaustion: a 4-clue bank shared by 3 same-word civilians runs out
+// during round 2, so an exhausted bank falls through to the role fallback
+// pool instead of repeating a bank clue — the server rejects repeats
+// game-wide, so a repeated bank clue could never be submitted and the bot
+// would stall the describe phase. Only if the fallback pool is exhausted
+// too is any line from it used rather than failing — a repeat is the last
+// resort, not the default. Expanding the banks is the follow-up if Lucy
+// wants banked clues (never generic lines) for every round.
 export function pickBotClue(word, used = new Set(), isUndercover = false, taken = new Set()) {
   const bank = clueForWord(word);
   if (bank) {
     const fresh = bank.filter((c) => !used.has(c) && !taken.has(c));
-    const pool = fresh.length ? fresh : bank;
-    const clue = pick(pool);
-    used.add(clue);
-    return clue;
+    if (fresh.length) {
+      const clue = pick(fresh);
+      used.add(clue);
+      return clue;
+    }
+    // Bank exhausted for this game — fall through to the fallback pool below.
   }
   const fallback = isUndercover ? UNDERCOVER_CLUES : CLUES;
   const chars = new Set([...(word || '')]);
@@ -185,10 +193,12 @@ async function botUndercover(view, bot) {
     // no word and must bluff, also keeps the generic bank. me.is_undercover
     // is the bot's OWN role only (buildView exposes it on the requesting
     // player's own record) — no pair or other player's role is used here.
-    // No duplicate answers in a round: the pick also excludes clues already
-    // submitted this round by any player (bv.state.clues), on top of the
-    // bot's own used set.
-    const taken = new Set((st.clues || []).map((c) => (c.text || '').trim()));
+    // No duplicate answers anywhere in the game: the pick also excludes
+    // every clue submitted earlier in this game by any player
+    // (bv.state.clueHistory), on top of the bot's own used set. The history
+    // lives in room state, so it survives a host-tab reload; the blank
+    // player's generic draw below excludes it too.
+    const taken = new Set(st.clueHistory || []);
     let clue;
     if (st.myWord) {
       const key = `${bv.room.id}:${bot.id}:${st.myWord}`;

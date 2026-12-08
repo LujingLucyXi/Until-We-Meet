@@ -106,7 +106,7 @@ function touch(room) { room.updated_at = nowIso(); }
 function freshState(game) {
   if (game === 'party') return { phase: 'question', rounds: [], answers: {}, roundStartedAt: null, roundDetail: null, roundDeltas: null };
   if (game === 'twl') return { phase: 'writing', trios: {}, guessOrder: [], guesses: {}, currentTrio: null, roundDetail: null };
-  if (game === 'undercover') return { phase: 'describe', pair: null, clues: {}, votes: {}, eliminated: [], roundNo: 1, winnerSide: null, lastEliminated: null, voteDetail: null, judgeView: null };
+  if (game === 'undercover') return { phase: 'describe', pair: null, clues: {}, votes: {}, eliminated: [], roundNo: 1, winnerSide: null, lastEliminated: null, voteDetail: null, judgeView: null, clueHistory: [] };
   if (game === 'nhie') return { phase: 'question', prompts: [], answers: {}, roundDetail: null, roundDeltas: null };
   if (game === 'tod') return { phase: 'question', rounds: [], answers: {}, roundDetail: null, lastRound: null };
   if (game === 'bomb') return { phase: 'question', bomb: null, roundDetail: null, roundDeltas: null };
@@ -558,9 +558,15 @@ const Ops = {
     if (!me.alive || isJudgePlayer(room, playerId)) err('you do not describe this round');
     if (!text || !text.trim()) err('write a clue');
     const clue = text.trim();
-    // No duplicate answers in a round: dedup on trimmed exact text.
-    if (Object.values(st.clues || {}).some((t) => t === clue)) err('这轮已经有人说过这句话了，换一个说法');
+    // No duplicate answers anywhere in the game (Lucy 2026-12-08: cross-round
+    // repeats are not allowed either): dedup on trimmed exact text against
+    // every clue given so far in this game, not just this round. Rooms
+    // created before this rule kept only the current round in st.clues, so
+    // seed the history from it once for in-flight games.
+    if (!Array.isArray(st.clueHistory)) st.clueHistory = Object.values(st.clues || {});
+    if (st.clueHistory.some((t) => t === clue)) err('这句话已经有人说过了，换一个说法');
     st.clues[playerId] = clue;
+    st.clueHistory.push(clue);
     addSubmission(room, playerId, st.roundNo, 'clue', { text: clue });
     touch(room);
     return { view: buildView(room, playerId), record: room };
@@ -774,6 +780,10 @@ function buildView(room, meId) {
     view.state.cluesCount = Object.keys(st.clues || {}).length;
     view.state.cluesTotal = aliveWordPlayers(room).length;
     view.state.myClue = me && st.clues ? (st.clues[me.id] ?? null) : null;
+    // Every clue given so far in this game, all rounds: the bot driver uses
+    // it to avoid repeats game-wide. Prior-round clues were already shown to
+    // everyone when they were given, so this leaks nothing new.
+    view.state.clueHistory = (st.clueHistory || []).slice();
     view.state.votesCount = Object.keys(st.votes || {}).length;
     view.state.votesTotal = aliveWordPlayers(room).length;
     view.state.myVote = me && st.votes ? (st.votes[me.id] ?? null) : null;
