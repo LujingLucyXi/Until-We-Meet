@@ -91,7 +91,12 @@ function hostAutoAdvance() {
 // --- actions (called from the delegated click handler) ---------------------
 async function act(fn) {
   try { errorMsg = ''; await fn(); await poll(); }
-  catch (e) { errorMsg = e.message || String(e); render(); }
+  catch (e) {
+    errorMsg = e.message || String(e);
+    render();
+    const el = document.querySelector('.error');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 }
 
 const actions = {
@@ -220,7 +225,7 @@ function homeHtml() {
   <p class="sub">${t('sub')}</p>
   ${modeBadge()}
   <section class="card"><h2>${t('createRoom')}</h2>
-    <label>${t('yourName')}<input id="create-name" maxlength="20" autocomplete="off"></label>
+    <label>${t('yourName')}<input id="create-name" maxlength="20" autocomplete="off" placeholder="必填"></label>
     <div class="games">${games.map((g) => `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
       <b>${gameName(g)}</b>${NEW.has(g) ? ` <span class="badge new">${t('newBadge')}</span>` : ''}<span>${t('game' + descKey[g] + 'Desc')}</span></button>`).join('')}</div>
     ${(selectedGame === 'party' || selectedGame === 'undercover') ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-judge" ${judgeMode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${selectedGame === 'party' ? t('judgeModeParty') : t('judgeModeUnder')}</label>` : ''}
@@ -228,7 +233,7 @@ function homeHtml() {
   </section>
   <section class="card"><h2>${t('joinRoom')}</h2>
     <label>${t('roomPin')}<input id="join-pin" maxlength="4" autocomplete="off" placeholder="ABCD"></label>
-    <label>${t('yourName')}<input id="join-name" maxlength="20" autocomplete="off"></label>
+    <label>${t('yourName')}<input id="join-name" maxlength="20" autocomplete="off" placeholder="必填"></label>
     <button class="primary" data-action="join-room">${t('joinRoom')}</button>
   </section>
   <p class="pass">${t('glomerePass')}</p>
