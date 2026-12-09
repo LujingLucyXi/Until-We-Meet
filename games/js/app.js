@@ -107,6 +107,8 @@ async function act(fn) {
 const actions = {
   'toggle-lang': () => { setLang(getLang() === 'zh' ? 'en' : 'zh'); render(); },
   'pick-game': (el) => { selectedGame = el.dataset.game; judgeMode = false; render(); },
+  // Dice is local pass-and-play: no room, no PIN — just open its page.
+  'play-dice': () => { window.location.href = 'dice/'; },
   'toggle-judge': (el) => { judgeMode = el.checked; },
   // Undercover judge mode, flipped per game in the lobby (host only).
   'toggle-room-judge': (el) => act(() => GamesAPI.setJudgeMode({ roomId: session.roomId, playerId: session.playerId, judgeMode: el.checked })),
@@ -211,7 +213,7 @@ document.addEventListener('click', (ev) => {
 function lang() { return getLang(); }
 function L(zh, en) { return lang() === 'zh' ? zh : en; }
 function gameName(g) {
-  return { party: t('gameParty'), twl: t('gameTwl'), undercover: t('gameUnder'), roast: t('gameRoast'), nhie: t('gameNhie'), tod: t('gameTod'), bomb: t('gameBomb') }[g] || g;
+  return { party: t('gameParty'), twl: t('gameTwl'), undercover: t('gameUnder'), roast: t('gameRoast'), nhie: t('gameNhie'), tod: t('gameTod'), bomb: t('gameBomb'), dice: t('gameDice') }[g] || g;
 }
 function playerLine(p) {
   return `<li>${esc(p.nickname)} ${p.is_bot ? `<span class="badge bot">${t('bot')}</span>` : ''} ${p.is_host ? `<span class="badge host">${t('host')}</span>` : ''} ${p.is_judge ? `<span class="badge judge">${t('judge')}</span>` : ''} ${!p.alive ? '💀' : ''} <span class="score">${t('points', { n: p.score })}</span></li>`;
@@ -325,9 +327,9 @@ function homeHeader() {
 }
 
 function homeHtml() {
-  const games = ['undercover', 'twl', 'roast', 'nhie', 'tod', 'bomb', 'party'];
-  const NEW = new Set(['undercover', 'roast', 'nhie', 'tod', 'bomb']);
-  const descKey = { party: 'Party', twl: 'Twl', undercover: 'Under', roast: 'Roast', nhie: 'Nhie', tod: 'Tod', bomb: 'Bomb' };
+  const games = ['undercover', 'twl', 'roast', 'nhie', 'tod', 'bomb', 'party', 'dice'];
+  const NEW = new Set(['undercover', 'roast', 'nhie', 'tod', 'bomb', 'dice']);
+  const descKey = { party: 'Party', twl: 'Twl', undercover: 'Under', roast: 'Roast', nhie: 'Nhie', tod: 'Tod', bomb: 'Bomb', dice: 'Dice' };
   const gameGrid = `<div class="games">${games.map((g) => `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
       <b>${gameName(g)}</b>${NEW.has(g) ? ` <span class="badge new">${t('newBadge')}</span>` : ''}<span>${t('game' + descKey[g] + 'Desc')}</span></button>`).join('')}</div>`;
   let step = '';
@@ -371,13 +373,16 @@ function homeHtml() {
     ${gameGrid}
     ${selectedGame === 'party' ? `<label class="judge-toggle"><input type="checkbox" data-action="toggle-judge" ${judgeMode ? 'checked' : ''}> ⚖️ ${t('judgeMode')} — ${t('judgeModeParty')}</label>` : ''}
     ${errLine()}
-    <button class="primary" data-action="create-room">${t('createRoom')}</button>
+    ${selectedGame === 'dice'
+      ? `<p class="hint">${t('diceNoRoom')}</p><button class="primary" data-action="play-dice">${t('playDice')}</button>`
+      : `<button class="primary" data-action="create-room">${t('createRoom')}</button>`}
     <button class="ghost" data-action="home-back" data-to="2">${t('back')}</button>
   </section>`;
   }
   return `
   ${homeHeader()}
   ${step}
+  <p class="dice-link"><a href="dice/">${t('diceDirect')}</a></p>
   <p class="pass">${t('glomerePass')}</p>`;
 }
 
