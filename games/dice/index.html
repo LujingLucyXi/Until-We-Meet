@@ -574,7 +574,7 @@
         L.players.forEach(function(p, i){
           if(!p.dice.length && p.diceCount===0 && !p.dice.length) { /* still show if they had dice this round */ }
           var row = document.createElement("div"); row.className = "reveal-row";
-          row.innerHTML = '<div class="row"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><b>' + esc(p.name) + '</b><span class="dice-count-note">' + p.dice.length + ' dice</span></div>';
+          row.innerHTML = '<div class="row"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><b>' + esc(p.name) + '</b><span class="dice-count-note">' + p.diceCount + ' dice</span></div>';
           var tray = document.createElement("div"); tray.className = "tray";
           p.dice.forEach(function(v){
             var d = dieEl(v, true);
