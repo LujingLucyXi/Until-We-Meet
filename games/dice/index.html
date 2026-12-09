@@ -47,14 +47,15 @@
       .toolbar .spacer{ flex:1; }
       /* Cards */
       .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+      .duel{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      @media (max-width:560px){ .duel{ grid-template-columns:1fr; } }
       .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
       .card.winner{ outline:3px solid var(--gold); }
+      .card.botcard{ background:var(--surface2); }
       .card-head{ display:flex; align-items:center; gap:9px; margin-bottom:12px; flex-wrap:wrap; }
-      .card-head .name-input{ flex:1 1 110px; }
+      .card-head .who{ font-family:"Nunito",sans-serif; font-weight:900; font-size:1.15rem; }
+      .card-head .tag{ color:var(--muted); font-size:.8rem; font-weight:700; }
       .dot{ width:14px; height:14px; border-radius:50%; flex:none; }
-      .name-input{ flex:1; min-width:0; border:0; background:transparent; color:var(--ink); font-family:"Nunito",sans-serif; font-weight:800; font-size:1.08rem; padding:6px 4px; border-bottom:2px dashed transparent; }
-      .name-input:focus{ outline:none; border-bottom-color:var(--accent); }
-      .icon-btn{ border:0; background:var(--surface2); color:var(--muted); width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:1rem; flex:none; }
       .row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
       .label{ color:var(--muted); font-size:.88rem; font-weight:700; }
       .stepper{ display:inline-flex; align-items:center; gap:2px; background:var(--surface2); border-radius:999px; padding:3px; }
@@ -73,6 +74,7 @@
       .die.is-one .pip.on{ background:var(--accent); width:13px; height:13px; }
       .die.wild{ border-color:var(--accent); }
       .die.hit{ border-color:var(--good); box-shadow:0 0 0 2px var(--good); }
+      .die.back{ background:var(--surface2); border-style:dashed; border-color:var(--muted); display:flex; align-items:center; justify-content:center; font-family:"Nunito",sans-serif; font-weight:900; font-size:1.3rem; color:var(--muted); }
       @keyframes shake{ 0%{transform:translate(0,0) rotate(0)} 20%{transform:translate(-4px,2px) rotate(-14deg)} 40%{transform:translate(4px,-3px) rotate(11deg)} 60%{transform:translate(-3px,-2px) rotate(-8deg)} 80%{transform:translate(3px,2px) rotate(6deg)} 100%{transform:translate(0,0) rotate(0)} }
       .die.shaking{ animation:shake .5s ease; }
       @media (prefers-reduced-motion: reduce){ .die.shaking{ animation:none; } }
@@ -82,12 +84,13 @@
       .banner.info{ background:var(--surface2); color:var(--ink); }
       @media (prefers-color-scheme: dark){ .banner.win{ background:#4d3d05; color:#ffe066; } }
       /* Segmented */
-      .seg{ display:inline-flex; background:var(--surface2); border-radius:999px; padding:3px; gap:2px; }
+      .seg{ display:inline-flex; background:var(--surface2); border-radius:999px; padding:3px; gap:2px; flex-wrap:wrap; }
       .seg button{ border:0; background:transparent; min-width:42px; height:38px; padding:0 12px; border-radius:999px; font-family:"Nunito",sans-serif; font-weight:800; color:var(--muted); cursor:pointer; font-size:.95rem; }
       .seg button[aria-pressed="true"]{ background:var(--surface); color:var(--ink); box-shadow:0 1px 5px rgba(0,0,0,.15); }
       /* Scoreboard */
       .scores{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
       .score-chip{ background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-weight:700; font-size:.92rem; display:inline-flex; gap:7px; align-items:center; }
+      .score-chip.turn{ outline:2px solid var(--accent); }
       /* Liar's dice */
       .stage{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 16px; text-align:center; }
       .stage .big-name{ font-family:"Nunito",sans-serif; font-weight:900; font-size:1.7rem; margin:6px 0; }
@@ -97,6 +100,7 @@
       .face-picker{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
       .face-picker button{ width:48px; height:48px; border-radius:12px; border:2px solid var(--line); background:var(--surface); cursor:pointer; display:grid; place-items:center; padding:7px; }
       .face-picker button[aria-pressed="true"]{ border-color:var(--accent); background:var(--surface2); }
+      .face-picker button:disabled{ opacity:.42; cursor:not-allowed; }
       .face-picker .mini-die{ width:100%; height:100%; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); }
       .face-picker .mini-die i{ width:6px; height:6px; border-radius:50%; background:var(--ink); place-self:center; visibility:hidden; }
       .face-picker .mini-die i.on{ visibility:visible; }
@@ -106,13 +110,17 @@
       .reveal-row{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
       .reveal-row .tray{ padding:6px 0 0; min-height:0; }
       .dice-count-note{ font-size:.85rem; color:var(--muted); font-weight:700; }
-      .peek-box{ margin-top:14px; border:1px dashed var(--line); border-radius:14px; padding:12px; }
+      .seats{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+      @media (max-width:560px){ .seats{ grid-template-columns:1fr; } }
+      .seat{ background:var(--surface2); border-radius:14px; padding:12px 14px; text-align:left; }
+      .seat .tray{ min-height:0; padding:8px 0 0; }
       .rules{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:16px; }
       .rules ul{ margin:8px 0 0; padding-left:20px; line-height:1.75; color:var(--muted); font-size:.94rem; }
       .rules ul b{ color:var(--ink); }
       .out{ opacity:.45; }
       .hidden{ display:none !important; }
-      @media (max-width:560px){ .grid{ grid-template-columns:1fr; } .tabs button{ font-size:.88rem; padding:10px 8px; } }
+      .thinking{ color:var(--muted); font-weight:700; margin-top:10px; min-height:1.4em; }
+      @media (max-width:560px){ .tabs button{ font-size:.88rem; padding:10px 8px; } }
       /* Glomere Games top bar: back link + share */
       .topbar{ display:flex; gap:8px; align-items:center; margin-bottom:6px; }
       .topbar .spacer{ flex:1; }
@@ -127,7 +135,7 @@
       <button class="btn" id="share-dice">🔗 分享 · Share</button>
     </div>
       <h1>Dice Games <span class="zh">骰子合集</span></h1>
-      <p class="sub">Three quick games on one table — free rolling, a highest-total showdown, and Liar's Dice （吹牛）. Everything is pass-and-play on this device.</p>
+      <p class="sub">Solo play, on your own screen: open it, pick how many dice, and shake. Free Roll is just you; Showdown and Liar's Dice seat you against bots — no other people, no passing the phone around.</p>
 
       <div class="tabs" role="tablist" aria-label="Choose a game">
         <button role="tab" aria-selected="true" data-tab="free">🎲 Free Roll · 摇骰子</button>
@@ -138,97 +146,98 @@
       <!-- ============ FREE ROLL ============ -->
       <section class="panel active" id="panel-free" role="tabpanel">
         <h2>Free Roll</h2>
-        <p class="hint">Each person picks their own number of dice and shakes for their own result. Totals are kept separate — no shared pool, no mixing.</p>
-        <div class="toolbar">
-          <button class="btn primary" id="free-shake-all">Shake everyone</button>
-          <button class="btn" id="free-add">+ Add person</button>
-          <span class="spacer"></span>
-          <button class="btn" id="free-clear">Clear all rolls</button>
+        <p class="hint">Just you and your dice. Choose how many, shake, and see each die's own result plus your total.</p>
+        <div class="card">
+          <div class="row">
+            <span class="label">Your dice</span>
+            <span class="stepper"><button id="free-minus" aria-label="Fewer dice">−</button><span class="val" id="free-count">3</span><button id="free-plus" aria-label="More dice">+</button></span>
+            <span class="total"><span class="num" id="free-total">–</span><br><span class="cap">Total</span></span>
+          </div>
+          <div class="tray empty" id="free-tray">Not rolled yet — tap Shake</div>
+          <p class="hint" id="free-detail" style="margin:4px 0 10px;"></p>
+          <button class="btn primary big" id="free-shake">🎲 Shake</button>
         </div>
-        <div class="grid" id="free-grid"></div>
       </section>
 
       <!-- ============ SHOWDOWN ============ -->
       <section class="panel" id="panel-showdown" role="tabpanel">
-        <h2>比大小 · Highest Total Wins</h2>
-        <p class="hint">Everyone rolls the same number of dice at once. Highest total takes the round; tied players share the win. First bragging rights to whoever stacks up the most rounds.</p>
+        <h2>比大小 · You vs the Bot</h2>
+        <p class="hint">You and the bot roll the same number of dice at the same time. Higher total wins the round; a tie gives you both the round. Wins are tracked below.</p>
         <div class="toolbar">
           <span class="label">Dice each</span>
           <span class="seg" id="sd-dice-seg">
             <button data-n="1" aria-pressed="false">1</button>
             <button data-n="2" aria-pressed="true">2</button>
             <button data-n="3" aria-pressed="false">3</button>
+            <button data-n="4" aria-pressed="false">4</button>
+            <button data-n="5" aria-pressed="false">5</button>
           </span>
-          <button class="btn" id="sd-add">+ Add person</button>
           <span class="spacer"></span>
           <button class="btn" id="sd-reset">Reset scores</button>
         </div>
         <div class="banner win" id="sd-banner"></div>
         <div class="scores" id="sd-scores"></div>
         <button class="btn primary big" id="sd-roll" style="margin-bottom:16px;">Roll — Round <span id="sd-round">1</span></button>
-        <div class="grid" id="sd-grid"></div>
+        <div class="duel">
+          <div class="card" id="sd-you-card">
+            <div class="card-head"><span class="dot" style="background:#e4572e"></span><span class="who">You</span><span class="tag" id="sd-you-tag"></span></div>
+            <div class="row"><span class="total" style="margin-left:0;"><span class="num" id="sd-you-total">–</span><br><span class="cap">Total</span></span></div>
+            <div class="tray empty" id="sd-you-tray">Waiting for the roll…</div>
+          </div>
+          <div class="card botcard" id="sd-bot-card">
+            <div class="card-head"><span class="dot" style="background:#4361ee"></span><span class="who">Bot</span><span class="tag" id="sd-bot-tag"></span></div>
+            <div class="row"><span class="total" style="margin-left:0;"><span class="num" id="sd-bot-total">–</span><br><span class="cap">Total</span></span></div>
+            <div class="tray empty" id="sd-bot-tray">Waiting for the roll…</div>
+          </div>
+        </div>
       </section>
 
       <!-- ============ LIAR'S DICE ============ -->
       <section class="panel" id="panel-liar" role="tabpanel">
-        <h2>吹牛 · Liar's Dice</h2>
-        <p class="hint">Everyone starts with 5 dice, hidden under their own cup. Bid on how many dice of a face are on the whole table, raise the bid — or call the bluff. <b>Ones are wild.</b> Lose a challenge, lose a die. Last player with dice wins.</p>
+        <h2>吹牛 · Liar's Dice vs Bots</h2>
+        <p class="hint">You against two bots, 5 dice each. You only ever see your own dice — the bots' stay hidden under their cups. Take turns bidding on the whole table, raise or call the bluff. <b>Ones are wild.</b> Lose a challenge, lose a die. Last one with dice wins.</p>
 
-        <!-- Setup -->
-        <div id="liar-setup">
-          <div class="toolbar">
-            <button class="btn" id="liar-add">+ Add person</button>
-            <span class="dice-count-note">2–6 players · 5 dice each</span>
-          </div>
-          <div class="grid" id="liar-setup-grid" style="margin-bottom:16px;"></div>
-          <button class="btn primary big" id="liar-start">Start game</button>
+        <!-- Start -->
+        <div id="liar-start-box">
+          <button class="btn primary big" id="liar-start">Start game — you vs Bot Mia &amp; Bot Leo</button>
           <div class="rules">
             <h3>How a round works</h3>
             <ul>
-              <li><b>Look, then hide:</b> the phone passes around — each person taps to see only their own 5 dice, then hides them again.</li>
-              <li><b>Bid:</b> say a count and a face, e.g. “three 4s” — that's a claim about <b>all</b> dice on the table combined.</li>
-              <li><b>Raise or call:</b> the next player must raise (more dice, or the same count with a higher face) — or tap <b>开 (Call it)</b> to challenge.</li>
+              <li><b>Your dice only:</b> your 5 dice are face-up for you; each bot's dice stay hidden — you just see how many they have left.</li>
+              <li><b>Bid:</b> say a count and a face, e.g. “three 4s” — a claim about <b>all</b> dice on the table (yours + both bots').</li>
+              <li><b>Raise or call:</b> the next player must raise (more dice, or the same count with a higher face — 1s rank highest) — or tap <b>开 (Call it)</b> to challenge. The bots bid and call on their own turns.</li>
               <li><b>Ones are wild （万能）:</b> 1s count as any face — except when the bid itself is on 1s, then only real 1s count.</li>
               <li><b>Losing:</b> if the bid was true, the challenger loses a die; if it was a bluff, the bidder loses one. Out of dice = out of the game.</li>
             </ul>
           </div>
         </div>
 
-        <!-- Pass / peek phase -->
-        <div id="liar-peek" class="stage hidden">
-          <div class="label">Pass the phone to</div>
-          <div class="big-name" id="peek-name">—</div>
-          <p class="hint" id="peek-sub">Only you should be looking. Tap below when you're holding the phone.</p>
-          <div class="tray hidden" id="peek-tray"></div>
-          <button class="btn primary big" id="peek-show">Show my dice</button>
-          <button class="btn good big hidden" id="peek-hide">Hide &amp; pass on</button>
-        </div>
-
         <!-- Bidding phase -->
         <div id="liar-bid" class="hidden">
+          <div class="scores" id="liar-alive"></div>
           <div class="stage">
             <div class="label">Current bid</div>
             <div class="bid-display" id="bid-current"><span class="none">No bid yet — opening player starts</span></div>
-            <div class="label">Now bidding</div>
+            <div class="seats" id="liar-seats"></div>
+            <div class="label">Your dice</div>
+            <div class="tray" id="your-tray"></div>
+            <div class="label" style="margin-top:6px;">Now bidding</div>
             <div class="big-name" id="bid-turn-name">—</div>
-            <div class="row" style="justify-content:center; margin:10px 0 4px;">
-              <span class="label">Count</span>
-              <span class="stepper"><button id="bid-qty-minus" aria-label="Fewer dice">−</button><span class="val" id="bid-qty">1</span><button id="bid-qty-plus" aria-label="More dice">+</button></span>
-              <span class="label" style="margin-left:8px;">of face</span>
+            <div id="bid-controls">
+              <div class="row" style="justify-content:center; margin:10px 0 4px;">
+                <span class="label">Count</span>
+                <span class="stepper"><button id="bid-qty-minus" aria-label="Fewer dice">−</button><span class="val" id="bid-qty">1</span><button id="bid-qty-plus" aria-label="More dice">+</button></span>
+                <span class="label" style="margin-left:8px;">of face</span>
+              </div>
+              <div class="face-picker" id="bid-faces" style="margin:8px 0 14px;"></div>
+              <div class="row" style="justify-content:center;">
+                <button class="btn primary" id="bid-place" style="min-width:130px;">叫点 · Bid</button>
+                <button class="btn ghost-danger" id="bid-challenge" style="min-width:130px;">开 · Call it!</button>
+              </div>
             </div>
-            <div class="face-picker" id="bid-faces" style="margin:8px 0 14px;"></div>
-            <div class="row" style="justify-content:center;">
-              <button class="btn primary" id="bid-place" style="min-width:130px;">叫点 · Bid</button>
-              <button class="btn ghost-danger" id="bid-challenge" style="min-width:130px;">开 · Call it!</button>
-            </div>
-            <div class="peek-box">
-              <button class="btn" id="bid-peek-btn">Peek at my dice</button>
-              <div class="tray hidden" id="bid-peek-tray" style="justify-content:center;"></div>
-              <div class="hint hidden" id="bid-peek-note" style="margin:8px 0 0;">Make sure only the current player can see. Tap again to hide.</div>
-            </div>
+            <div class="thinking" id="bid-thinking"></div>
             <div class="log" id="bid-log"></div>
           </div>
-          <div class="scores" id="liar-alive" style="margin-top:14px;"></div>
         </div>
 
         <!-- Reveal phase -->
@@ -242,7 +251,7 @@
         <div id="liar-over" class="stage hidden">
           <div class="label">Game over</div>
           <div class="big-name" id="over-name">—</div>
-          <p class="hint">…takes the table. Everyone else is out of dice.</p>
+          <p class="hint" id="over-sub">…takes the table.</p>
           <button class="btn primary big" id="liar-again">Play again</button>
         </div>
       </section>
@@ -250,7 +259,7 @@
 
     <script>
       "use strict";
-      var COLORS = ["#e4572e","#2a9d8f","#4361ee","#e09f00","#9b5de5","#ef476f","#3a86ff","#606c38"];
+      var COLORS = ["#e4572e","#2a9d8f","#4361ee"];
       var PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
       function rollDie(){ return 1 + Math.floor(Math.random()*6); }
       function rollMany(n){ var a=[]; for(var i=0;i<n;i++) a.push(rollDie()); return a; }
@@ -264,15 +273,26 @@
         }
         return d;
       }
+      function backEl(small){
+        var d = document.createElement("div");
+        d.className = "die back" + (small ? " small" : "");
+        d.textContent = "?";
+        return d;
+      }
       function fillTray(tray, values, small){
         tray.innerHTML = "";
         tray.classList.remove("empty");
         values.forEach(function(v){ tray.appendChild(dieEl(v, small)); });
       }
+      function fillBacks(tray, n, small){
+        tray.innerHTML = "";
+        tray.classList.remove("empty");
+        for(var i=0;i<n;i++) tray.appendChild(backEl(small));
+      }
       function shakeTray(tray){
         Array.prototype.forEach.call(tray.children, function(d){ d.classList.remove("shaking"); void d.offsetWidth; d.classList.add("shaking"); });
       }
-      function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+      function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
       /* ---------- Tabs ---------- */
       var tabBtns = document.querySelectorAll(".tabs button");
@@ -285,202 +305,92 @@
         });
       });
 
-      /* ============ FREE ROLL ============ */
-      var freePlayers = [
-        { name:"Player 1", count:2, dice:[] },
-        { name:"Player 2", count:2, dice:[] },
-        { name:"Player 3", count:3, dice:[] }
-      ];
-      var freeGrid = document.getElementById("free-grid");
-      function renderFree(){
-        freeGrid.innerHTML = "";
-        freePlayers.forEach(function(p, idx){
-          var card = document.createElement("div"); card.className = "card";
-          var total = p.dice.reduce(function(a,b){ return a+b; }, 0);
-          card.innerHTML =
-            '<div class="card-head"><span class="dot" style="background:'+COLORS[idx%COLORS.length]+'"></span>' +
-            '<input class="name-input" value="'+esc(p.name)+'" aria-label="Player name" maxlength="16">' +
-            (freePlayers.length>1 ? '<button class="icon-btn" data-act="remove" aria-label="Remove player">✕</button>' : '') + '</div>' +
-            '<div class="row"><span class="label">Dice</span>' +
-            '<span class="stepper"><button data-act="minus" aria-label="Fewer dice">−</button><span class="val">'+p.count+'</span><button data-act="plus" aria-label="More dice">+</button></span>' +
-            '<span class="total"><span class="num">'+(p.dice.length ? total : "–")+'</span><br><span class="cap">Total</span></span></div>' +
-            '<div class="tray'+(p.dice.length ? "" : " empty")+'">'+(p.dice.length ? "" : "Not rolled yet")+'</div>' +
-            '<button class="btn primary" data-act="shake" style="width:100%; margin-top:10px;">Shake</button>';
-          var tray = card.querySelector(".tray");
-          if(p.dice.length) fillTray(tray, p.dice, false);
-          card.querySelector(".name-input").addEventListener("input", function(e){ p.name = e.target.value; });
-          card.querySelectorAll("button").forEach(function(btn){
-            btn.addEventListener("click", function(){
-              var act = btn.getAttribute("data-act");
-              if(act==="minus"){ p.count = Math.max(1, p.count-1); if(p.dice.length>p.count) p.dice = p.dice.slice(0,p.count); renderFree(); }
-              if(act==="plus"){ p.count = Math.min(10, p.count+1); renderFree(); }
-              if(act==="remove"){ freePlayers.splice(idx,1); renderFree(); }
-              if(act==="shake"){
-                p.dice = rollMany(p.count); renderFree();
-                shakeTray(freeGrid.children[idx].querySelector(".tray"));
-              }
-            });
-          });
-          freeGrid.appendChild(card);
-        });
+      /* ============ FREE ROLL (solo) ============ */
+      var freeCount = 3, freeDice = [];
+      var freeTray = document.getElementById("free-tray");
+      function renderFree(rolled){
+        document.getElementById("free-count").textContent = freeCount;
+        var total = freeDice.reduce(function(a,b){ return a+b; }, 0);
+        document.getElementById("free-total").textContent = freeDice.length ? total : "–";
+        document.getElementById("free-detail").textContent = freeDice.length
+          ? freeDice.map(function(v, i){ return "Die " + (i+1) + ": " + v; }).join(" · ")
+          : "";
+        if(freeDice.length){ fillTray(freeTray, freeDice, false); if(rolled) shakeTray(freeTray); }
+        else { freeTray.innerHTML = "Not rolled yet — tap Shake"; freeTray.classList.add("empty"); }
       }
-      document.getElementById("free-add").addEventListener("click", function(){
-        if(freePlayers.length>=8) return;
-        freePlayers.push({ name:"Player " + (freePlayers.length+1), count:2, dice:[] }); renderFree();
+      document.getElementById("free-minus").addEventListener("click", function(){
+        freeCount = Math.max(1, freeCount-1);
+        if(freeDice.length > freeCount) freeDice = freeDice.slice(0, freeCount);
+        renderFree(false);
       });
-      document.getElementById("free-shake-all").addEventListener("click", function(){
-        freePlayers.forEach(function(p){ p.dice = rollMany(p.count); });
-        renderFree();
-        Array.prototype.forEach.call(freeGrid.querySelectorAll(".tray"), shakeTray);
+      document.getElementById("free-plus").addEventListener("click", function(){
+        freeCount = Math.min(10, freeCount+1); renderFree(false);
       });
-      document.getElementById("free-clear").addEventListener("click", function(){
-        freePlayers.forEach(function(p){ p.dice = []; }); renderFree();
+      document.getElementById("free-shake").addEventListener("click", function(){
+        freeDice = rollMany(freeCount); renderFree(true);
       });
-      renderFree();
+      renderFree(false);
 
-      /* ============ SHOWDOWN ============ */
-      var sdPlayers = [
-        { name:"Player 1", wins:0, dice:[] },
-        { name:"Player 2", wins:0, dice:[] },
-        { name:"Player 3", wins:0, dice:[] }
-      ];
-      var sdDice = 2, sdRound = 1, sdWinners = [];
-      var sdGrid = document.getElementById("sd-grid");
-      function sdTotal(p){ return p.dice.reduce(function(a,b){ return a+b; },0); }
-      function renderSd(){
+      /* ============ SHOWDOWN (you vs bot) ============ */
+      var sdDice = 2, sdRound = 1, sdYouWins = 0, sdBotWins = 0, sdWinner = ""; // "", "you", "bot", "tie"
+      function sdRender(rolled){
         document.getElementById("sd-round").textContent = sdRound;
         var scores = document.getElementById("sd-scores"); scores.innerHTML = "";
-        sdPlayers.forEach(function(p, i){
+        [["You", sdYouWins, 0], ["Bot", sdBotWins, 2]].forEach(function(e){
           var chip = document.createElement("span"); chip.className = "score-chip";
-          chip.innerHTML = '<span class="dot" style="background:'+COLORS[i%COLORS.length]+'; width:10px; height:10px;"></span>' + esc(p.name || ("Player "+(i+1))) + " · " + p.wins + (p.wins===1 ? " win" : " wins");
+          chip.innerHTML = '<span class="dot" style="background:'+COLORS[e[2]]+'; width:10px; height:10px;"></span>' + e[0] + " · " + e[1] + (e[1]===1 ? " win" : " wins");
           scores.appendChild(chip);
         });
-        sdGrid.innerHTML = "";
-        sdPlayers.forEach(function(p, idx){
-          var card = document.createElement("div");
-          card.className = "card" + (sdWinners.indexOf(idx)!==-1 ? " winner" : "");
-          card.innerHTML =
-            '<div class="card-head"><span class="dot" style="background:'+COLORS[idx%COLORS.length]+'"></span>' +
-            '<input class="name-input" value="'+esc(p.name)+'" aria-label="Player name" maxlength="16">' +
-            (sdWinners.indexOf(idx)!==-1 ? '<span class="score-chip" style="border-color:var(--gold);">Round winner</span>' : '') +
-            (sdPlayers.length>2 ? '<button class="icon-btn" data-act="remove" aria-label="Remove player">✕</button>' : '') + '</div>' +
-            '<div class="row"><span class="total" style="margin-left:0;"><span class="num">'+(p.dice.length ? sdTotal(p) : "–")+'</span><br><span class="cap">Total</span></span></div>' +
-            '<div class="tray'+(p.dice.length ? "" : " empty")+'">'+(p.dice.length ? "" : "Waiting for the roll…")+'</div>';
-          if(p.dice.length) fillTray(card.querySelector(".tray"), p.dice, false);
-          card.querySelector(".name-input").addEventListener("input", function(e){ p.name = e.target.value; renderSdScoresOnly(); });
-          var rm = card.querySelector('[data-act="remove"]');
-          if(rm) rm.addEventListener("click", function(){ sdPlayers.splice(idx,1); sdWinners=[]; renderSd(); });
-          sdGrid.appendChild(card);
-        });
+        document.getElementById("sd-you-card").className = "card" + (sdWinner==="you" || sdWinner==="tie" ? " winner" : "");
+        document.getElementById("sd-bot-card").className = "card botcard" + (sdWinner==="bot" || sdWinner==="tie" ? " winner" : "");
+        document.getElementById("sd-you-tag").textContent = sdWinner==="you" ? "Round winner" : (sdWinner==="tie" ? "Tied" : "");
+        document.getElementById("sd-bot-tag").textContent = sdWinner==="bot" ? "Round winner" : (sdWinner==="tie" ? "Tied" : "");
+        if(rolled){
+          ["sd-you-tray","sd-bot-tray"].forEach(function(id){ shakeTray(document.getElementById(id)); });
+        }
       }
-      function renderSdScoresOnly(){
-        var scores = document.getElementById("sd-scores"); scores.innerHTML = "";
-        sdPlayers.forEach(function(p, i){
-          var chip = document.createElement("span"); chip.className = "score-chip";
-          chip.innerHTML = '<span class="dot" style="background:'+COLORS[i%COLORS.length]+'; width:10px; height:10px;"></span>' + esc(p.name || ("Player "+(i+1))) + " · " + p.wins + (p.wins===1 ? " win" : " wins");
-          scores.appendChild(chip);
-        });
+      function sdSetHand(prefix, dice){
+        var total = dice.reduce(function(a,b){ return a+b; }, 0);
+        document.getElementById(prefix + "-total").textContent = dice.length ? total : "–";
+        var tray = document.getElementById(prefix + "-tray");
+        if(dice.length) fillTray(tray, dice, false);
+        else { tray.innerHTML = "Waiting for the roll…"; tray.classList.add("empty"); }
+        return total;
       }
       document.querySelectorAll("#sd-dice-seg button").forEach(function(b){
         b.addEventListener("click", function(){
           document.querySelectorAll("#sd-dice-seg button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
           b.setAttribute("aria-pressed","true"); sdDice = parseInt(b.getAttribute("data-n"),10);
-          sdPlayers.forEach(function(p){ p.dice = []; }); sdWinners = []; renderSd();
+          sdWinner = ""; sdSetHand("sd-you", []); sdSetHand("sd-bot", []);
+          document.getElementById("sd-banner").className = "banner win";
+          sdRender(false);
         });
-      });
-      document.getElementById("sd-add").addEventListener("click", function(){
-        if(sdPlayers.length>=8) return;
-        sdPlayers.push({ name:"Player " + (sdPlayers.length+1), wins:0, dice:[] }); renderSd();
       });
       document.getElementById("sd-reset").addEventListener("click", function(){
-        sdPlayers.forEach(function(p){ p.wins = 0; p.dice = []; }); sdRound = 1; sdWinners = [];
-        document.getElementById("sd-banner").className = "banner win"; renderSd();
+        sdYouWins = 0; sdBotWins = 0; sdRound = 1; sdWinner = "";
+        sdSetHand("sd-you", []); sdSetHand("sd-bot", []);
+        document.getElementById("sd-banner").className = "banner win";
+        sdRender(false);
       });
       document.getElementById("sd-roll").addEventListener("click", function(){
-        sdPlayers.forEach(function(p){ p.dice = rollMany(sdDice); });
-        var best = Math.max.apply(null, sdPlayers.map(sdTotal));
-        sdWinners = [];
-        sdPlayers.forEach(function(p, i){ if(sdTotal(p)===best){ sdWinners.push(i); p.wins++; } });
+        var youTotal = sdSetHand("sd-you", rollMany(sdDice));
+        var botTotal = sdSetHand("sd-bot", rollMany(sdDice));
         var banner = document.getElementById("sd-banner");
-        var names = sdWinners.map(function(i){ return esc(sdPlayers[i].name || ("Player "+(i+1))); }).join(" & ");
-        banner.textContent = "";
-        banner.innerHTML = (sdWinners.length>1 ? "Tie at " : "") + names + (sdWinners.length>1 ? " share the round with " : " wins Round " + sdRound + " with ") + best + (sdWinners.length>1 ? " points." : ".");
-        if(sdWinners.length>1) banner.innerHTML = "Tie! " + names + " share Round " + sdRound + " at " + best + " points.";
+        if(youTotal > botTotal){ sdWinner = "you"; sdYouWins++; banner.textContent = "You win Round " + sdRound + " — " + youTotal + " vs " + botTotal + "."; }
+        else if(botTotal > youTotal){ sdWinner = "bot"; sdBotWins++; banner.textContent = "Bot wins Round " + sdRound + " — " + botTotal + " vs your " + youTotal + "."; }
+        else { sdWinner = "tie"; sdYouWins++; sdBotWins++; banner.textContent = "Tie in Round " + sdRound + " — both rolled " + youTotal + ". You both take the round."; }
         banner.className = "banner win show";
         sdRound++;
-        renderSd();
-        Array.prototype.forEach.call(sdGrid.querySelectorAll(".tray"), shakeTray);
+        sdRender(true);
       });
-      renderSd();
+      sdRender(false);
 
-      /* ============ LIAR'S DICE ============ */
-      var liarNames = ["Player 1","Player 2","Player 3"];
-      var L = null; // game state
-      var setupGrid = document.getElementById("liar-setup-grid");
-      function renderLiarSetup(){
-        setupGrid.innerHTML = "";
-        liarNames.forEach(function(n, idx){
-          var card = document.createElement("div"); card.className = "card";
-          card.innerHTML = '<div class="card-head" style="margin:0;"><span class="dot" style="background:'+COLORS[idx%COLORS.length]+'"></span>' +
-            '<input class="name-input" value="'+esc(n)+'" aria-label="Player name" maxlength="16">' +
-            (liarNames.length>2 ? '<button class="icon-btn" aria-label="Remove player">✕</button>' : '') + '</div>';
-          card.querySelector("input").addEventListener("input", function(e){ liarNames[idx] = e.target.value; });
-          var rm = card.querySelector("button");
-          if(rm) rm.addEventListener("click", function(){ liarNames.splice(idx,1); renderLiarSetup(); });
-          setupGrid.appendChild(card);
-        });
-      }
-      document.getElementById("liar-add").addEventListener("click", function(){
-        if(liarNames.length>=6) return;
-        liarNames.push("Player " + (liarNames.length+1)); renderLiarSetup();
-      });
-      renderLiarSetup();
-
-      function showLiar(id){
-        ["liar-setup","liar-peek","liar-bid","liar-reveal","liar-over"].forEach(function(x){
-          document.getElementById(x).classList.toggle("hidden", x!==id);
-        });
-      }
-      function alivePlayers(){ return L.players.filter(function(p){ return p.diceCount>0; }); }
-      function totalDice(){ return L.players.reduce(function(a,p){ return a+p.diceCount; },0); }
-      function nextAlive(from){
-        var i = from;
-        do { i = (i+1) % L.players.length; } while(L.players[i].diceCount===0);
-        return i;
-      }
-      function startRound(firstPlayer){
-        L.players.forEach(function(p){ p.dice = p.diceCount>0 ? rollMany(p.diceCount) : []; });
-        L.bid = null; L.log = []; L.peekIdx = firstPlayer;
-        // build peek order starting from firstPlayer, alive only
-        L.peekOrder = [];
-        var i = firstPlayer;
-        for(var k=0;k<L.players.length;k++){ if(L.players[i].diceCount>0) L.peekOrder.push(i); i=(i+1)%L.players.length; }
-        L.peekPos = 0; L.turn = firstPlayer;
-        showLiar("liar-peek"); renderPeek(false);
-      }
-      function renderPeek(shown){
-        var idx = L.peekOrder[L.peekPos], p = L.players[idx];
-        document.getElementById("peek-name").textContent = p.name;
-        document.getElementById("peek-sub").textContent = shown
-          ? "Memorise your dice, then hide them and pass the phone on."
-          : "Only " + p.name + " should be looking. Tap below when you're holding the phone.";
-        var tray = document.getElementById("peek-tray");
-        if(shown){ tray.classList.remove("hidden"); fillTray(tray, p.dice, false); }
-        else { tray.classList.add("hidden"); tray.innerHTML=""; }
-        document.getElementById("peek-show").classList.toggle("hidden", shown);
-        var hideBtn = document.getElementById("peek-hide");
-        hideBtn.classList.toggle("hidden", !shown);
-        hideBtn.textContent = (L.peekPos === L.peekOrder.length-1) ? "Hide & start bidding" : "Hide & pass on";
-      }
-      document.getElementById("peek-show").addEventListener("click", function(){ renderPeek(true); });
-      document.getElementById("peek-hide").addEventListener("click", function(){
-        L.peekPos++;
-        if(L.peekPos >= L.peekOrder.length){ enterBidding(); }
-        else renderPeek(false);
-      });
-
-      /* Bidding */
+      /* ============ LIAR'S DICE (you vs 2 bots) ============ */
+      var RANK = {2:2, 3:3, 4:4, 5:5, 6:6, 1:7}; // 1s rank highest as a bid face
+      var L = null;          // game state
+      var moveToken = 0;     // invalidates pending bot timers on restart
       var bidQty = 1, bidFace = 4;
+
       var facesEl = document.getElementById("bid-faces");
       [2,3,4,5,6,1].forEach(function(f){
         var b = document.createElement("button");
@@ -490,17 +400,27 @@
         for(var i=0;i<9;i++){ var pip = document.createElement("i"); if(PIPS[f].indexOf(i)!==-1) pip.className="on"; mini.appendChild(pip); }
         b.appendChild(mini);
         b.addEventListener("click", function(){
-          bidFace = f;
-          facesEl.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-face")==String(f) ? "true" : "false"); });
+          bidFace = f; syncBidControls();
         });
         facesEl.appendChild(b);
       });
-      function faceWord(f){ return f + (f===1 ? "s (wild)" : "s"); }
       function bidText(b){ return b.qty + " × " + b.face + (b.face===1 ? " (ones)" : ""); }
-      function enterBidding(){
-        showLiar("liar-bid");
-        bidQty = L.bid ? L.bid.qty : 1; bidFace = L.bid ? L.bid.face : 4;
-        syncBidControls(); renderBid();
+      function alivePlayers(){ return L.players.filter(function(p){ return p.diceCount>0; }); }
+      function totalDice(){ return L.players.reduce(function(a,p){ return a+p.diceCount; },0); }
+      function nextAlive(from){
+        var i = from;
+        do { i = (i+1) % L.players.length; } while(L.players[i].diceCount===0);
+        return i;
+      }
+      function countMatching(dice, face){
+        var n = 0;
+        dice.forEach(function(v){ if(v===face || (face!==1 && v===1)) n++; });
+        return n;
+      }
+      function showLiar(id){
+        ["liar-start-box","liar-bid","liar-reveal","liar-over"].forEach(function(x){
+          document.getElementById(x).classList.toggle("hidden", x!==id);
+        });
       }
       function syncBidControls(){
         document.getElementById("bid-qty").textContent = bidQty;
@@ -508,105 +428,192 @@
       }
       document.getElementById("bid-qty-minus").addEventListener("click", function(){ bidQty = Math.max(1, bidQty-1); syncBidControls(); });
       document.getElementById("bid-qty-plus").addEventListener("click", function(){ bidQty = Math.min(totalDice(), bidQty+1); syncBidControls(); });
+
       function renderBid(){
         var cur = document.getElementById("bid-current");
         cur.innerHTML = L.bid ? esc(bidText(L.bid)) + ' <span class="none">— by ' + esc(L.players[L.bid.by].name) + '</span>' : '<span class="none">No bid yet — opening player starts</span>';
-        document.getElementById("bid-turn-name").textContent = L.players[L.turn].name;
+        document.getElementById("bid-turn-name").textContent = L.players[L.turn].name + (L.players[L.turn].isBot ? "" : " — that's you");
+        var myTurn = !L.players[L.turn].isBot && L.players[0].diceCount>0;
+        document.getElementById("bid-controls").classList.toggle("hidden", !myTurn);
+        document.getElementById("bid-thinking").textContent = myTurn ? "" :
+          (L.players[0].diceCount===0 ? "You're out — the bots play this one out." : L.players[L.turn].name + " is thinking…");
         document.getElementById("bid-challenge").disabled = !L.bid;
-        document.getElementById("bid-peek-tray").classList.add("hidden");
-        document.getElementById("bid-peek-note").classList.add("hidden");
-        document.getElementById("bid-peek-btn").textContent = "Peek at my dice (" + L.players[L.turn].name + ")";
+        // Your dice (only yours are ever shown)
+        var yt = document.getElementById("your-tray");
+        if(L.players[0].diceCount>0) fillTray(yt, L.players[0].dice, false);
+        else { yt.innerHTML = '<span class="dice-count-note">You are out of dice</span>'; yt.classList.remove("empty"); }
+        // Bot seats: hidden dice backs only
+        var seats = document.getElementById("liar-seats"); seats.innerHTML = "";
+        [1,2].forEach(function(i){
+          var p = L.players[i];
+          var seat = document.createElement("div"); seat.className = "seat" + (p.diceCount===0 ? " out" : "");
+          seat.innerHTML = '<div class="row"><span class="dot" style="background:'+COLORS[i]+'"></span><b>' + esc(p.name) + '</b><span class="dice-count-note">' + (p.diceCount===0 ? "out of the game" : p.diceCount + (p.diceCount===1 ? " die" : " dice") + " · hidden") + '</span></div>';
+          var t = document.createElement("div"); t.className = "tray";
+          if(p.diceCount>0) fillBacks(t, p.diceCount, true); else t.innerHTML = '<span class="dice-count-note">No dice</span>';
+          seat.appendChild(t); seats.appendChild(seat);
+        });
+        // Alive chips
+        var alive = document.getElementById("liar-alive"); alive.innerHTML = "";
+        L.players.forEach(function(p, i){
+          var chip = document.createElement("span");
+          chip.className = "score-chip" + (p.diceCount===0 ? " out" : "") + (L.turn===i && p.diceCount>0 ? " turn" : "");
+          chip.innerHTML = '<span class="dot" style="background:'+COLORS[i]+'; width:10px; height:10px;"></span>' + esc(p.name) + " · " + (p.diceCount===0 ? "out" : p.diceCount + " dice");
+          alive.appendChild(chip);
+        });
         var log = document.getElementById("bid-log");
         log.innerHTML = L.log.length ? L.log.map(function(e){ return "<div>" + e + "</div>"; }).join("") : '<div>No bids yet this round.</div>';
         log.scrollTop = log.scrollHeight;
-        var alive = document.getElementById("liar-alive"); alive.innerHTML = "";
-        L.players.forEach(function(p, i){
-          var chip = document.createElement("span"); chip.className = "score-chip" + (p.diceCount===0 ? " out" : "");
-          chip.innerHTML = '<span class="dot" style="background:'+COLORS[i%COLORS.length]+'; width:10px; height:10px;"></span>' + esc(p.name) + " · " + (p.diceCount===0 ? "out" : p.diceCount + " dice");
-          alive.appendChild(chip);
+        syncBidControls();
+      }
+
+      function startRound(firstPlayer){
+        L.players.forEach(function(p){ p.dice = p.diceCount>0 ? rollMany(p.diceCount) : []; });
+        L.bid = null; L.turn = firstPlayer;
+        bidQty = 1; bidFace = 4;
+        showLiar("liar-bid");
+        renderBid();
+        maybeBotTurn();
+      }
+      function maybeBotTurn(){
+        if(!L || L.phase !== "bidding") return;
+        var p = L.players[L.turn];
+        if(!p.isBot) return;
+        var token = ++moveToken;
+        setTimeout(function(){
+          if(token !== moveToken || !L || L.phase !== "bidding") return;
+          botAct(L.turn);
+        }, 1100);
+      }
+      function bestFace(p){
+        var best = 2, bestN = -1;
+        [2,3,4,5,6,1].forEach(function(f){
+          var n = countMatching(p.dice, f);
+          if(n > bestN || (n === bestN && RANK[f] > RANK[best])){ bestN = n; best = f; }
         });
+        return { face: best, n: bestN };
       }
-      function isRaise(q, f){
-        if(!L.bid) return true;
-        return q > L.bid.qty || (q === L.bid.qty && f > L.bid.face);
+      function placeBid(qty, face, byIdx){
+        L.bid = { qty: qty, face: face, by: byIdx };
+        L.log.push("<b>" + esc(L.players[byIdx].name) + "</b> bids " + esc(bidText(L.bid)) + ".");
+        L.turn = nextAlive(byIdx);
+        bidQty = qty; bidFace = face;
+        renderBid();
+        maybeBotTurn();
       }
-      document.getElementById("bid-place").addEventListener("click", function(){
-        if(!isRaise(bidQty, bidFace)){
-          L.log.push("<b>Too low</b> — a new bid must beat " + esc(bidText(L.bid)) + " (more dice, or same count with a higher face).");
-          renderBid(); return;
+      function botAct(idx){
+        var p = L.players[idx];
+        if(!L.bid){
+          var bf = bestFace(p);
+          var q = Math.max(1, bf.n);
+          if(totalDice() >= 12 && Math.random() < 0.35) q += 1; // occasional bold open
+          q = Math.min(q, totalDice());
+          placeBid(q, bf.face, idx);
+          return;
         }
-        L.bid = { qty: bidQty, face: bidFace, by: L.turn };
-        L.log.push("<b>" + esc(L.players[L.turn].name) + "</b> bids " + esc(bidText(L.bid)) + ".");
-        L.turn = nextAlive(L.turn);
-        bidQty = L.bid.qty; bidFace = L.bid.face;
-        syncBidControls(); renderBid();
-      });
-      document.getElementById("bid-peek-btn").addEventListener("click", function(){
-        var tray = document.getElementById("bid-peek-tray");
-        var note = document.getElementById("bid-peek-note");
-        if(tray.classList.contains("hidden")){
-          fillTray(tray, L.players[L.turn].dice, true);
-          tray.classList.remove("hidden"); note.classList.remove("hidden");
-          document.getElementById("bid-peek-btn").textContent = "Hide my dice";
+        var bid = L.bid;
+        var own = countMatching(p.dice, bid.face);
+        var others = totalDice() - p.diceCount;
+        var pMatch = bid.face===1 ? 1/6 : 2/6; // wild 1s make every other face twice as likely
+        var estimate = own + others * pMatch;
+        var hopeless = bid.qty > totalDice() || estimate < bid.qty - 0.6;
+        if(hopeless && Math.random() > 0.12){ doChallenge(idx); return; }
+        if(estimate < bid.qty - 0.1 && Math.random() < 0.55){ doChallenge(idx); return; }
+        // Raise: prefer same count with a higher face it holds, else count + 1 on its best face
+        var bf2 = bestFace(p);
+        if(RANK[bf2.face] > RANK[bid.face] && bf2.n >= 1 && Math.random() < 0.5){
+          placeBid(bid.qty, bf2.face, idx);
         } else {
-          tray.classList.add("hidden"); note.classList.add("hidden");
-          document.getElementById("bid-peek-btn").textContent = "Peek at my dice (" + L.players[L.turn].name + ")";
+          placeBid(Math.min(bid.qty + 1, totalDice()), bf2.face, idx);
         }
-      });
-      document.getElementById("bid-challenge").addEventListener("click", function(){
-        if(!L.bid) return;
-        var face = L.bid.face, count = 0, wild = 0;
+      }
+      function doChallenge(challengerIdx){
+        var bid = L.bid, face = bid.face, exact = 0, wild = 0;
         L.players.forEach(function(p){
-          p.dice.forEach(function(v){ if(v===face) count++; else if(face!==1 && v===1) wild++; });
+          p.dice.forEach(function(v){ if(v===face) exact++; else if(face!==1 && v===1) wild++; });
         });
-        var total = count + wild;
-        var bidHeld = total >= L.bid.qty;
-        var loserIdx = bidHeld ? L.turn : L.bid.by; // challenger is L.turn
+        var total = exact + wild;
+        var bidHeld = total >= bid.qty;
+        var loserIdx = bidHeld ? challengerIdx : bid.by;
         var loser = L.players[loserIdx];
         loser.diceCount--;
+        L.phase = "reveal";
+        moveToken++;
         showLiar("liar-reveal");
         var banner = document.getElementById("reveal-banner");
-        banner.innerHTML = "<b>" + esc(L.players[L.turn].name) + "</b> called it on <b>" + esc(bidText(L.bid)) + "</b>. " +
-          "The table actually has <b>" + total + "</b> (" + count + " showing " + face + (face!==1 ? " + " + wild + " wild 1s" : "") + "). " +
+        banner.innerHTML = "<b>" + esc(L.players[challengerIdx].name) + "</b> called it on <b>" + esc(bidText(bid)) + "</b> (bid by <b>" + esc(L.players[bid.by].name) + "</b>). " +
+          "The table actually has <b>" + total + "</b> (" + exact + " showing " + face + (face!==1 ? " + " + wild + " wild 1s" : "") + "). " +
           (bidHeld ? "The bid was true — <b>" + esc(loser.name) + "</b> loses a die." : "Bluff! <b>" + esc(loser.name) + "</b> loses a die.") +
           (loser.diceCount===0 ? " <b>" + esc(loser.name) + "</b> is out of the game." : "");
         var list = document.getElementById("reveal-list"); list.innerHTML = "";
-        L.players.forEach(function(p, i){
-          if(!p.dice.length && p.diceCount===0 && !p.dice.length) { /* still show if they had dice this round */ }
+        L.players.forEach(function(pl, i){
           var row = document.createElement("div"); row.className = "reveal-row";
-          row.innerHTML = '<div class="row"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><b>' + esc(p.name) + '</b><span class="dice-count-note">' + p.diceCount + ' dice</span></div>';
+          row.innerHTML = '<div class="row"><span class="dot" style="background:'+COLORS[i]+'"></span><b>' + esc(pl.name) + '</b><span class="dice-count-note">' + pl.diceCount + (pl.diceCount===1 ? ' die' : ' dice') + ' left</span></div>';
           var tray = document.createElement("div"); tray.className = "tray";
-          p.dice.forEach(function(v){
+          pl.dice.forEach(function(v){
             var d = dieEl(v, true);
             if(v===face) d.classList.add("hit");
             else if(face!==1 && v===1) d.classList.add("wild");
             tray.appendChild(d);
           });
-          if(!p.dice.length) tray.innerHTML = '<span class="dice-count-note">No dice</span>';
+          if(!pl.dice.length) tray.innerHTML = '<span class="dice-count-note">No dice</span>';
           row.appendChild(tray); list.appendChild(row);
         });
         L.nextStarter = loser.diceCount>0 ? loserIdx : nextAlive(loserIdx);
         var alive = alivePlayers();
         document.getElementById("reveal-next").textContent = alive.length<=1 ? "See the winner" : "Next round — " + loser.name + " lost a die";
+        // If you're out, the bots finish on their own — keep the game moving
+        if(alive.length>1 && L.players[0].diceCount===0){
+          var token = moveToken;
+          setTimeout(function(){
+            if(token === moveToken && L && L.phase === "reveal") document.getElementById("reveal-next").click();
+          }, 2600);
+        }
+      }
+      function isRaise(q, f){
+        if(!L.bid) return true;
+        return q > L.bid.qty || (q === L.bid.qty && RANK[f] > RANK[L.bid.face]);
+      }
+      document.getElementById("bid-place").addEventListener("click", function(){
+        if(!L || L.phase !== "bidding" || L.players[L.turn].isBot) return;
+        if(!isRaise(bidQty, bidFace)){
+          L.log.push("<b>Too low</b> — a new bid must beat " + esc(bidText(L.bid)) + " (more dice, or same count with a higher face).");
+          renderBid(); return;
+        }
+        placeBid(bidQty, bidFace, 0);
+      });
+      document.getElementById("bid-challenge").addEventListener("click", function(){
+        if(!L || L.phase !== "bidding" || L.players[L.turn].isBot || !L.bid) return;
+        doChallenge(0);
       });
       document.getElementById("reveal-next").addEventListener("click", function(){
         var alive = alivePlayers();
         if(alive.length<=1){
-          document.getElementById("over-name").textContent = alive.length ? alive[0].name : "Nobody";
+          var w = alive.length ? alive[0] : null;
+          document.getElementById("over-name").textContent = w ? (w.isBot ? w.name : "You") + " win" + (w && w.isBot ? "s" : "") + "!" : "Nobody wins";
+          document.getElementById("over-sub").textContent = w
+            ? (w.isBot ? w.name + " is the last one with dice — the bots take this table. Run it back?" : "You're the last one with dice — you take the table.")
+            : "";
+          L.phase = "over";
           showLiar("liar-over"); return;
         }
+        L.phase = "bidding";
         startRound(L.nextStarter);
       });
-      document.getElementById("liar-start").addEventListener("click", function(){
-        var names = liarNames.map(function(n, i){ return n.trim() || ("Player " + (i+1)); });
-        if(names.length<2) return;
-        L = { players: names.map(function(n){ return { name:n, diceCount:5, dice:[] }; }), bid:null, log:[], turn:0, peekOrder:[], peekPos:0, nextStarter:0 };
+      function newGame(){
+        moveToken++;
+        L = {
+          players: [
+            { name: "You", isBot: false, diceCount: 5, dice: [] },
+            { name: "Bot Mia", isBot: true, diceCount: 5, dice: [] },
+            { name: "Bot Leo", isBot: true, diceCount: 5, dice: [] }
+          ],
+          bid: null, log: [], turn: 0, phase: "bidding", nextStarter: 0
+        };
+        L.log.push("New game — everyone starts with 5 dice. You open the bidding.");
         startRound(0);
-      });
-      document.getElementById("liar-again").addEventListener("click", function(){
-        L.players.forEach(function(p){ p.diceCount = 5; });
-        startRound(0);
-      });
+      }
+      document.getElementById("liar-start").addEventListener("click", newGame);
+      document.getElementById("liar-again").addEventListener("click", newGame);
     </script>
     <script>
       (function(){

@@ -138,7 +138,7 @@ export const STR = {
   gameDice: { zh: '骰子游戏', en: 'Dice Game' },
   gameDiceDesc: { zh: '摇骰子 · 比大小 · 吹牛，不用进房间', en: 'Free roll · Showdown · Liar’s Dice — no room needed' },
   playDice: { zh: '🎲 开始玩骰子', en: '🎲 Play dice' },
-  diceNoRoom: { zh: '骰子游戏不用进房间，在同一台设备上传着玩', en: 'Dice is pass-and-play on this device — no room, no PIN' },
+  diceNoRoom: { zh: '骰子游戏不用进房间，每人自己手机上玩', en: 'Dice is solo — no room, no PIN, just open it on your own device' },
   diceDirect: { zh: '🎲 骰子游戏 — 不用进房间，直接开玩', en: '🎲 Dice Game — no room needed, just play' },
   newBadge: { zh: 'NEW', en: 'NEW' },
   glomerePass: { zh: '✨ Glomere Pass 即将推出 — 更多游戏包、更大的房间。现在所有游戏免费玩。', en: '✨ Glomere Pass is coming — more game packs, bigger rooms. For now, every game is free.' },

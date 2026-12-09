@@ -107,7 +107,7 @@ async function act(fn) {
 const actions = {
   'toggle-lang': () => { setLang(getLang() === 'zh' ? 'en' : 'zh'); render(); },
   'pick-game': (el) => { selectedGame = el.dataset.game; judgeMode = false; render(); },
-  // Dice is local pass-and-play: no room, no PIN — just open its page.
+  // Dice is solo: no room, no PIN — just open its page on your own device.
   'play-dice': () => { window.location.href = 'dice/'; },
   'toggle-judge': (el) => { judgeMode = el.checked; },
   // Undercover judge mode, flipped per game in the lobby (host only).
