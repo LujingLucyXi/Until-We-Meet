@@ -20,7 +20,9 @@ let botTimer = null;
 let countdownTimer = null;
 let errorMsg = '';
 let autoAdvancedRound = -1;
-let selectedGame = 'undercover';
+// Do not preselect Undercover: the create-room page should require an
+// intentional game choice instead of making the hub look like that game's page.
+let selectedGame = null;
 let judgeMode = false;
 // Home wizard state: 1 nickname, 2 create/join, 3 game grid (create) or PIN (join).
 // The nickname is collected first so create/join can never run without one.
@@ -106,6 +108,7 @@ async function act(fn) {
 
 const actions = {
   'toggle-lang': () => { setLang(getLang() === 'zh' ? 'en' : 'zh'); render(); },
+  'play-werewolf': () => { window.location.href = 'werewolf/'; },
   'pick-game': (el) => { selectedGame = el.dataset.game; judgeMode = false; render(); },
   // Dice is solo: no room, no PIN — just open its page on your own device.
   'play-dice': () => { window.location.href = 'dice/'; },
@@ -327,10 +330,12 @@ function homeHeader() {
 }
 
 function homeHtml() {
-  const games = ['undercover', 'twl', 'roast', 'nhie', 'tod', 'bomb', 'party', 'dice'];
+  const games = ['werewolf', 'undercover', 'twl', 'roast', 'nhie', 'tod', 'bomb', 'party', 'dice'];
   const NEW = new Set(['undercover', 'roast', 'nhie', 'tod', 'bomb', 'dice']);
   const descKey = { party: 'Party', twl: 'Twl', undercover: 'Under', roast: 'Roast', nhie: 'Nhie', tod: 'Tod', bomb: 'Bomb', dice: 'Dice' };
-  const gameGrid = `<div class="games">${games.map((g) => `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
+  const gameGrid = `<div class="games">${games.map((g) => g === 'werewolf'
+    ? `<button class="game-card" data-action="play-werewolf"><b>🐺 ${lang() === 'zh' ? '狼人杀' : 'Werewolf'} <span class="badge new">${t('newBadge')}</span></b><span>${lang() === 'zh' ? '多人隐藏身份、夜间行动与投票' : 'Secret roles, night actions and voting'}</span></button>`
+    : `<button class="game-card ${selectedGame === g ? 'sel' : ''}" data-action="pick-game" data-game="${g}">
       <b>${gameName(g)}</b>${NEW.has(g) ? ` <span class="badge new">${t('newBadge')}</span>` : ''}<span>${t('game' + descKey[g] + 'Desc')}</span></button>`).join('')}</div>`;
   let step = '';
   if (homeStep === 1) {
@@ -375,7 +380,7 @@ function homeHtml() {
     ${errLine()}
     ${selectedGame === 'dice'
       ? `<p class="hint">${t('diceNoRoom')}</p><button class="primary" data-action="play-dice">${t('playDice')}</button>`
-      : `<button class="primary" data-action="create-room">${t('createRoom')}</button>`}
+      : `<button class="primary" data-action="create-room" ${selectedGame ? '' : 'disabled'}>${t('createRoom')}</button>`}
     <button class="ghost" data-action="home-back" data-to="2">${t('back')}</button>
   </section>`;
   }

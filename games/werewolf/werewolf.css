@@ -1,0 +1,29 @@
+.ww { --night:#25243b; --gold:#e6b94c; --paper:#fffdf7; max-width:700px; margin:auto; padding:16px 16px 48px; }
+.ww-head,.ww-row,.ww-player,.ww-msg-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ww-head { margin-bottom:18px; }
+.ww-head h1 { margin:0; }
+.ww-brand { color:var(--muted); font-size:12px; letter-spacing:.08em; }
+.ww-card { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:18px; margin:14px 0; box-shadow:0 5px 18px #2b26200a; }
+.ww-card h2 { margin-top:0; }
+.ww-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+.ww-player { padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin:7px 0; background:#fff; }
+.ww-dead { opacity:.53; }
+.ww-seat { color:var(--muted); font-size:12px; }
+.ww-code { font-size:clamp(38px,12vw,64px); letter-spacing:.18em; font-weight:850; text-align:center; color:#8e284d; margin:0; }
+.ww-role { background:var(--night); color:#fff; border:0; text-align:center; padding:24px; }
+.ww-role h2 { color:var(--gold); font-size:32px; margin:8px 0; }
+.ww-role p { color:#e9e6f3; }
+.ww-phase { display:inline-flex; border-radius:999px; padding:5px 11px; background:#fbe3ec; color:#8e284d; font-size:13px; font-weight:700; }
+.ww-status { color:var(--muted); font-size:13px; }
+.ww-list { list-style:none; padding:0; margin:10px 0; }
+.ww-event { border-left:3px solid var(--gold); padding:7px 11px; margin:7px 0; background:#fff8e7; border-radius:0 9px 9px 0; }
+.ww-chat { max-height:260px; overflow:auto; }
+.ww-chat li { padding:8px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.ww-msg-head { justify-content:flex-start; color:var(--muted); font-size:12px; }
+.ww-msg { margin:3px 0; white-space:pre-wrap; }
+.ww-error { color:#982c25; background:#fdecea; padding:10px 12px; border-radius:10px; }
+.ww-muted { color:var(--muted); font-size:13px; }
+.ww .primary { background:var(--gold); border-color:var(--gold); }
+.ww button { min-height:44px; }
+.ww a { color:#8e284d; }
+@media(max-width:420px) { .ww { padding:12px 12px 32px; } .ww-card { padding:14px; } .ww-head { align-items:flex-start; } }
