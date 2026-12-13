@@ -1008,6 +1008,31 @@ class SupabaseBackend {
   }
   async _persist(record, beforeSubmissionIds, beforePlayerIds) {
     const { players, submissions, ...roomRow } = record;
+    // Persist every player assignment before publishing the new room phase.
+    // Clients must not see phase=describe until all words have been saved.
+    const currentIds = new Set(players.map((p) => p.id));
+    const previousIds = beforePlayerIds ? Array.from(beforePlayerIds) : [];
+    const removedIds = previousIds.filter((id) => !currentIds.has(id));
+    if (removedIds.length) {
+      const ids = removedIds.join(',');
+      await this._sb(`submissions?room_id=eq.${record.id}&player_id=in.(${ids})`, 'DELETE');
+      await this._sb(`players?room_id=eq.${record.id}&id=in.(${ids})`, 'DELETE');
+    }
+    if (players.length) {
+      const rows = players.map((p) => {
+        // The players table has no word_en column (V0 schema): strip it on
+        // write. The English word is derived on read in buildView.
+        const { room_id, word_en: _wordEn, ...row } = p;
+        return { ...row, room_id };
+      });
+      await this._sb('players?on_conflict=id', 'POST', rows, { Prefer: 'resolution=merge-duplicates,return=representation' });
+    }
+    for (const s of submissions) {
+      if (beforeSubmissionIds && beforeSubmissionIds.has(s.id)) continue;
+      await this._sb('submissions', 'POST', { id: s.id, room_id: s.room_id, player_id: s.player_id, round_no: s.round_no, kind: s.kind, payload: s.payload });
+    }
+    // Publish room state last so clients only see the new phase after the
+    // player rows and submissions are safely persisted.
     const roomPatch = {
       code: roomRow.code, game: roomRow.game, status: roomRow.status,
       judge_mode: roomRow.judge_mode, host_player_id: roomRow.host_player_id,
@@ -1017,24 +1042,6 @@ class SupabaseBackend {
     // not there yet so older deployments keep working.
     if (this.hasJudgeId !== false && roomRow.judge_id !== undefined) roomPatch.judge_id = roomRow.judge_id;
     await this._sb(`rooms?id=eq.${record.id}`, 'PATCH', roomPatch);
-    for (const p of players) {
-      // The players table has no word_en column (V0 schema): strip it on
-      // write. The English word is derived on read in buildView.
-      const { room_id, word_en: _wordEn, ...row } = p;
-      await this._sb('players?on_conflict=id', 'POST', { ...row, room_id }, { Prefer: 'resolution=merge-duplicates,return=representation' });
-    }
-    // Players removed by this op (removeBot, leaveRoom) must have their rows
-    // deleted, or the next _loadRoom re-reads them and they come back.
-    if (beforePlayerIds) {
-      const current = new Set(players.map((p) => p.id));
-      for (const id of beforePlayerIds) {
-        if (!current.has(id)) await this._sb(`players?id=eq.${id}`, 'DELETE');
-      }
-    }
-    for (const s of submissions) {
-      if (beforeSubmissionIds && beforeSubmissionIds.has(s.id)) continue;
-      await this._sb('submissions', 'POST', { id: s.id, room_id: s.room_id, player_id: s.player_id, round_no: s.round_no, kind: s.kind, payload: s.payload });
-    }
   }
   // Mutating ops run one at a time per backend instance: load -> op ->
   // persist must be atomic with respect to other ops from this tab (host
