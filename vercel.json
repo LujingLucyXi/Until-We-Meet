@@ -9,7 +9,7 @@
   "rewrites": [
     {
       "source": "/games/:path*",
-      "destination": "https://glomere-games.vercel.app/:path*"
+      "destination": "https://glomere-games.vercel.app/:path*?v=b377f782"
     }
   ]
 }
