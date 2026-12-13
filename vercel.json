@@ -1,5 +1,15 @@
 {
   "redirects": [
-    { "source": "/games", "destination": "/games/", "permanent": true }
+    {
+      "source": "/games",
+      "destination": "/games/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/games/:path*",
+      "destination": "https://glomere-games.vercel.app/:path*"
+    }
   ]
 }
