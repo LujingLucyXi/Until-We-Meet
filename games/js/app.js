@@ -602,7 +602,7 @@ function undercoverHtml() {
       const role = st.lastEliminated.role;
       body += `<h2>${t('eliminated', { name: elim?.nickname || '?' })}</h2>`;
       body += `<p>${role === 'undercover' ? t('wasUndercover') : role === 'blank' ? t('wasBlank') : t('wasCivilian')}</p>`;
-      if (role !== 'undercover' && st.lastEliminated.word) body += `<p>${t('elimWord', { name: elim?.nickname || '?' })}: ${esc(lang() === 'zh' ? st.lastEliminated.word : (st.lastEliminated.wordEn || st.lastEliminated.word))}</p>`;
+      // Do not reveal a voted-out civilian's word; announce role only.
       if (st.winnerSide === 'undercover') body += `<p>${t('undercoverWins')}</p>`;
       if (st.winnerSide) {
         if (st.pair) body += `<p>${t('wordPairWas', { a: lang() === 'zh' ? st.pair.zh_a : st.pair.en_a, b: lang() === 'zh' ? st.pair.zh_b : st.pair.en_b })}</p>`;
