@@ -1018,14 +1018,12 @@ class SupabaseBackend {
       await this._sb(`submissions?room_id=eq.${record.id}&player_id=in.(${ids})`, 'DELETE');
       await this._sb(`players?room_id=eq.${record.id}&id=in.(${ids})`, 'DELETE');
     }
-    if (players.length) {
-      const rows = players.map((p) => {
-        // The players table has no word_en column (V0 schema): strip it on
-        // write. The English word is derived on read in buildView.
-        const { room_id, word_en: _wordEn, ...row } = p;
-        return { ...row, room_id };
-      });
-      await this._sb('players?on_conflict=id', 'POST', rows, { Prefer: 'resolution=merge-duplicates,return=representation' });
+    // Upsert players one by one: player records can have different optional
+    // fields, while PostgREST bulk JSON requires identical object keys.
+    // Keep the room phase update below until every player write is complete.
+    for (const p of players) {
+      const { room_id, word_en: _wordEn, ...row } = p;
+      await this._sb('players?on_conflict=id', 'POST', { ...row, room_id }, { Prefer: 'resolution=merge-duplicates,return=representation' });
     }
     for (const s of submissions) {
       if (beforeSubmissionIds && beforeSubmissionIds.has(s.id)) continue;
